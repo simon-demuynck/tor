@@ -508,8 +508,8 @@
 
   // =============================================
   // 1. VUL HIER JULLIE TWEE PERSOONLIJKE NTFY.SH KANALEN IN
-  const NTFY_SIMON = "simon-alerts-verander-dit";
-  const NTFY_JANNE = "janne-alerts-verander-dit";
+  const NTFY_SIMON = "tor-simon-k8x2q9";
+  const NTFY_JANNE = "tor-janne-m4w7p1";
 
   // 2. VUL HIER JULLIE FIREBASE CONFIG IN
   const firebaseConfig = {
@@ -981,7 +981,7 @@
           sendNotification(
             `Het is al meer dan 15 min heel zonnig bij Engelstraat 100 (zonnepanelen draaien goed) en er staat nog was te wassen (${appState.washLeft}). Goed moment om de wasmachine te starten!`,
             'both',
-            { title: '☀️ Zonnig - goed moment voor de was', priority: 'default', tags: 'sunny,white_sun_small_cloud' }
+            { title: 'Zonnig - goed moment voor de was', priority: 'default', tags: 'sunny,white_sun_small_cloud' }
           );
         }
       } else if (appState.sunnyStartTime) {
