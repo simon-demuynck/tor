@@ -483,7 +483,7 @@
   </div>
 
   <!-- LINKSONDER: SIMON & JANNE -->
-  <div class="cell bottom-left">
+  <div class="cell bottom-left" ontouchstart="resetPressStart()" ontouchend="resetPressEnd()" ontouchmove="resetPressEnd()" ontouchcancel="resetPressEnd()" oncontextmenu="return false">
     <div class="score-grid">
       <div id="card-simon" class="player-card" onclick="selectUser('simon')">
         <div class="player-name">SIMON</div>
@@ -709,10 +709,11 @@
     if (!q) return;
     if (q.msg) sendNotification(q.msg, q.target, q.opts);
     (q.followups || []).forEach(f => sendNotification(f.msg, f.target, f.opts));
+    if (q.after) { try { q.after(); } catch (e) {} }
   }
 
   // followups: extra meldingen die samen met de hoofdmelding pas na de 5 sec undo-tijd verstuurd worden
-  function recordUndoAndNotify(actionLabel, notifyMsg, target = 'other', opts = {}, followups = []) {
+  function recordUndoAndNotify(actionLabel, notifyMsg, target = 'other', opts = {}, followups = [], after = null) {
     if (pendingNotifyTimer) {
       clearTimeout(pendingNotifyTimer);
       pendingNotifyTimer = null;
@@ -725,8 +726,8 @@
       document.getElementById('undo-toast').classList.remove('visible');
       previousSnapshot = null;
     }, 5000);
-    if (notifyMsg || followups.length) {
-      window._queued = { msg: notifyMsg, target, opts, followups };
+    if (notifyMsg || followups.length || after) {
+      window._queued = { msg: notifyMsg, target, opts, followups, after };
       pendingNotifyTimer = setTimeout(() => {
         pendingNotifyTimer = null;
         flushQueued();
@@ -743,6 +744,7 @@
     clearTimeout(undoHideTimer);
     clearTimeout(pendingNotifyTimer);
     window._queued = null;
+    if (window._gDone) window._gDone.clear();
     pendingNotifyTimer = null;
     appState = previousSnapshot;
     previousSnapshot = null;
@@ -843,8 +845,15 @@
     const input = document.getElementById('modal-input');
     const title = input.value.trim().toUpperCase();
     if (!title) return;
-    appState[activeModalType].push({ id: String(Date.now()), title });
+    const newItem = { id: String(Date.now()), title };
+    appState[activeModalType].push(newItem);
     input.value = '';
+    if (activeModalType === 'todos' && AGENDA_URL) {
+      gasCall({ action: 'addTask', title }).then(r => {
+        const t = (appState.todos || []).find(x => x.id === newItem.id);
+        if (r && r.id && t && !t.gid) { t.gid = r.id; t.gts = Date.now(); saveState(); }
+      }).catch(() => {});
+    }
     const listLabel = activeModalType === 'todos' ? 'TAKEN' : 'BOODSCHAPPEN';
     sendNotification(`${formatUser()}: ${title} toegevoegd aan ${listLabel}`, 'other', { title: listLabel === 'TAKEN' ? 'Nieuwe taak' : 'Nieuwe boodschap' });
     saveState();
@@ -857,7 +866,7 @@
     appState[type] = appState[type].filter(t => t.id !== id);
     awardPoint(type);
     const notifTitle = type === 'todos' ? 'Taak afgevinkt' : 'Boodschap gehaald';
-    recordUndoAndNotify(`${item.title} AFGEVINKT`, `${formatUser()}: ${item.title} afgevinkt`, 'other', { title: notifTitle });
+    recordUndoAndNotify(`${item.title} AFGEVINKT`, `${formatUser()}: ${item.title} afgevinkt`, 'other', { title: notifTitle }, [], googleAfter(type, item, 'completeTask'));
     saveState();
   };
 
@@ -866,11 +875,27 @@
     if (!item) return;
     snapshotBeforeChange();
     appState[type] = appState[type].filter(t => t.id !== id);
-    recordUndoAndNotify(`${item.title} VERWIJDERD`, null);
+    recordUndoAndNotify(`${item.title} VERWIJDERD`, null, 'other', {}, [], googleAfter(type, item, 'deleteTask'));
     saveState();
   };
 
+  // Lang indrukken op het klassement = scores resetten (met 5s ongedaan maken)
+  let resetTimer = null;
+  let resetFiredAt = 0;
+  window.resetPressStart = function() {
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => {
+      resetFiredAt = Date.now();
+      snapshotBeforeChange();
+      appState.scores = { simon: 0, janne: 0 };
+      recordUndoAndNotify('KLASSEMENT GERESET', `${formatUser()}: KLASSEMENT GERESET`, 'other', { title: 'Klassement' });
+      saveState();
+    }, 800);
+  };
+  window.resetPressEnd = function() { clearTimeout(resetTimer); };
+
   window.selectUser = function(user) {
+    if (Date.now() - resetFiredAt < 600) return;   // lange druk is geen speler kiezen
     activeUser = user;
     localStorage.setItem('activeUser', activeUser);
     renderAll();
@@ -1221,8 +1246,51 @@
   // --- AGENDA (Google agenda "gemeenschappelijke" via eigen Apps Script) ---
   // Plak hier de URL van jouw Apps Script web-app (eindigt op /exec). Zie agenda-script.gs.
   const AGENDA_URL = lsGet('torAgendaUrl');
-  const AGENDA_POLL_MS = 30 * 60 * 1000;
+  const AGENDA_POLL_MS = 5 * 60 * 1000;
   const AGENDA_MAX = 10;
+
+  // --- GOOGLE TASKS (lijst 'gemeenschappelijk') via hetzelfde Apps Script ---
+  async function gasCall(params) {
+    const url = AGENDA_URL + (AGENDA_URL.includes('?') ? '&' : '?') + new URLSearchParams(params).toString();
+    const res = await fetch(url);
+    return await res.json();
+  }
+
+  window._gDone = window._gDone || new Set();
+  // Voert de Google-actie pas uit na de 5s undo-tijd (zie recordUndoAndNotify)
+  function googleAfter(type, item, action) {
+    if (type !== 'todos' || !item.gid || !AGENDA_URL) return null;
+    window._gDone.add(item.gid);
+    return () => {
+      gasCall({ action, id: item.gid }).catch(() => {}).finally(() => { window._gDone.delete(item.gid); });
+    };
+  }
+
+  const cleanTitle = (s) => String(s || '').replace(/[<>&"']/g, ' ').trim().toUpperCase();
+
+  function reconcileGoogleTasks(list) {
+    if (!Array.isArray(list)) return;   // lijst niet gevonden of fout: niets aanpassen
+    appState.todos = appState.todos || [];
+    const open = new Map(list.map(t => [t.id, t]));
+    let changed = false;
+    // 1) lokaal gekoppelde taken die in Google niet meer open staan: weg (zonder punt)
+    const before = appState.todos.length;
+    appState.todos = appState.todos.filter(t => !t.gid || open.has(t.gid) || window._gDone.has(t.gid) || (Date.now() - (t.gts || 0)) < 120000);
+    if (appState.todos.length !== before) changed = true;
+    // 2) nieuwe of nog niet gekoppelde taken uit Google
+    list.forEach(g => {
+      if (window._gDone.has(g.id)) return;
+      const title = cleanTitle(g.title);
+      if (!title) return;
+      const linked = appState.todos.find(t => t.gid === g.id);
+      if (linked) { if (linked.title !== title) { linked.title = title; changed = true; } return; }
+      const local = appState.todos.find(t => !t.gid && t.title === title);
+      if (local) { local.gid = g.id; local.gts = Date.now(); changed = true; return; }
+      appState.todos.push({ id: 'g_' + g.id, title, gid: g.id, gts: Date.now() });
+      changed = true;
+    });
+    if (changed) { saveState(); }
+  }
 
   function fmtShort(ev) {
     const d = new Date(ev.start);
@@ -1292,6 +1360,7 @@
       const js = { vrt: upcoming(data.vrt), antwerpen: upcoming(data.antwerpen) };
       localStorage.setItem('torAgendaJS', JSON.stringify(js));
       renderJS(js);
+      reconcileGoogleTasks(data.tasks);
     } catch (e) { console.error('Agenda ophalen mislukt:', e); }
   }
 
@@ -1348,6 +1417,7 @@
   }, 60000);
   setInterval(checkSunnyWeather, WEATHER_POLL_MS);
   setInterval(loadAgenda, AGENDA_POLL_MS);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadAgenda(); });
 </script>
 </body>
 </html>
