@@ -470,7 +470,7 @@
   <!-- AGENDA: GEMEENSCHAPPELIJKE -->
   <div class="agenda-wrap">
     <div id="agenda-cell" class="agenda-row">
-      <div class="agenda-head">AGENDA</div>
+      <div class="agenda-head" ontouchstart="setupPressStart(event)" ontouchend="setupPressEnd()" ontouchcancel="setupPressEnd()">AGENDA</div>
       <div id="agenda-list"></div>
     </div>
     <div id="agenda-js" class="agenda-row agenda-js">
@@ -568,8 +568,10 @@
 
   // =============================================
   // 1. VUL HIER JULLIE TWEE PERSOONLIJKE NTFY.SH KANALEN IN
-  const NTFY_SIMON = "tor-simon-k8x2q9";
-  const NTFY_JANNE = "tor-janne-k8x2q9";
+  // Kanaalnamen en agenda-link staan NIET in de code, maar enkel lokaal op elke telefoon.
+  const lsGet = (k) => { try { return (localStorage.getItem(k) || "").trim(); } catch (e) { return ""; } };
+  const NTFY_SIMON = lsGet('torNtfySimon');
+  const NTFY_JANNE = lsGet('torNtfyJanne');
 
   // 2. VUL HIER JULLIE FIREBASE CONFIG IN
   const firebaseConfig = {
@@ -1201,7 +1203,7 @@
 
   // --- AGENDA (Google agenda "gemeenschappelijke" via eigen Apps Script) ---
   // Plak hier de URL van jouw Apps Script web-app (eindigt op /exec). Zie agenda-script.gs.
-  const AGENDA_URL = "";
+  const AGENDA_URL = lsGet('torAgendaUrl');
   const AGENDA_POLL_MS = 30 * 60 * 1000;
   const AGENDA_MAX = 10;
 
@@ -1293,6 +1295,32 @@
   checkSunnyWeather();
   loadAgenda();
   checkOldTasks();
+
+  // --- INSTELLEN (lokaal per telefoon): ntfy-kanalen + agenda-link ---
+  window.openSetup = function() {
+    const s = prompt('ntfy-kanaal van SIMON:', NTFY_SIMON);
+    if (s === null) return;
+    const j = prompt('ntfy-kanaal van JANNE:', NTFY_JANNE);
+    if (j === null) return;
+    const a = prompt('Agenda-link (Apps Script /exec-link, leeg laten = geen agenda):', AGENDA_URL);
+    if (a === null) return;
+    try {
+      localStorage.setItem('torNtfySimon', s.trim());
+      localStorage.setItem('torNtfyJanne', j.trim());
+      localStorage.setItem('torAgendaUrl', a.trim());
+      localStorage.removeItem('torAgenda'); localStorage.removeItem('torAgendaJS');
+    } catch (e) {}
+    location.reload();
+  };
+  let setupTimer = null;
+  window.setupPressStart = function(evt) {
+    clearTimeout(setupTimer);
+    setupTimer = setTimeout(() => { openSetup(); }, 1000);
+  };
+  window.setupPressEnd = function() { clearTimeout(setupTimer); };
+  // Eerste keer: automatisch vragen als er nog geen kanalen zijn
+  if (!NTFY_SIMON || !NTFY_JANNE) setTimeout(() => { if (!sessionStorage.getItem('torSetupAsked')) { sessionStorage.setItem('torSetupAsked', '1'); openSetup(); } }, 800);
+
   setInterval(() => {
     checkCatAndDeadlines();
     checkResets();
