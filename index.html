@@ -338,6 +338,9 @@
       border: 2px solid #ffffff;
     }
     .modal-overlay.open { display: flex; }
+    .setup-input { display: block; width: 100%; margin-top: 5px; background: #000000; color: #ffffff; border: 1px solid #ffffff; padding: 8px; font-family: inherit; font-size: 12px; user-select: text; }
+    .setup-btn { border: 1px solid #ffffff; padding: 10px; text-align: center; cursor: pointer; font-size: 12px; }
+    .setup-btn:active { background: #ffffff; color: #000000; }
 
     .modal-header {
       display: flex;
@@ -562,6 +565,20 @@
     <span style="cursor:pointer;font-size:11px;" onclick="closeNotesModal()">[X] SLUIT</span>
   </div>
   <textarea id="notes-textarea" class="notes-textarea" placeholder="Schrijf hier notities, verlanglijstjes, cadeautips..."></textarea>
+</div>
+
+<div id="setup-modal" class="modal-overlay">
+  <div class="modal-header">
+    <h1>Instellingen</h1>
+    <span style="cursor:pointer;font-size:11px;" onclick="closeSetup()">[X] SLUIT</span>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px;font-size:11px;">
+    <label>NTFY-KANAAL SIMON<input id="set-simon" class="setup-input" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <label>NTFY-KANAAL JANNE<input id="set-janne" class="setup-input" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <label>AGENDA-LINK (/exec)<input id="set-agenda" class="setup-input" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <div class="setup-btn" onclick="saveSetup()">[ OPSLAAN ]</div>
+    <div style="color:#777777;font-size:9px;">Wordt enkel op deze telefoon bewaard.</div>
+  </div>
 </div>
 
 <script type="module">
@@ -1298,16 +1315,19 @@
 
   // --- INSTELLEN (lokaal per telefoon): ntfy-kanalen + agenda-link ---
   window.openSetup = function() {
-    const s = prompt('ntfy-kanaal van SIMON:', NTFY_SIMON);
-    if (s === null) return;
-    const j = prompt('ntfy-kanaal van JANNE:', NTFY_JANNE);
-    if (j === null) return;
-    const a = prompt('Agenda-link (Apps Script /exec-link, leeg laten = geen agenda):', AGENDA_URL);
-    if (a === null) return;
+    document.getElementById('set-simon').value = NTFY_SIMON;
+    document.getElementById('set-janne').value = NTFY_JANNE;
+    document.getElementById('set-agenda').value = AGENDA_URL;
+    document.getElementById('setup-modal').classList.add('open');
+  };
+  window.closeSetup = function() {
+    document.getElementById('setup-modal').classList.remove('open');
+  };
+  window.saveSetup = function() {
     try {
-      localStorage.setItem('torNtfySimon', s.trim());
-      localStorage.setItem('torNtfyJanne', j.trim());
-      localStorage.setItem('torAgendaUrl', a.trim());
+      localStorage.setItem('torNtfySimon', document.getElementById('set-simon').value.trim());
+      localStorage.setItem('torNtfyJanne', document.getElementById('set-janne').value.trim());
+      localStorage.setItem('torAgendaUrl', document.getElementById('set-agenda').value.trim());
       localStorage.removeItem('torAgenda'); localStorage.removeItem('torAgendaJS');
     } catch (e) {}
     location.reload();
@@ -1318,8 +1338,8 @@
     setupTimer = setTimeout(() => { openSetup(); }, 1000);
   };
   window.setupPressEnd = function() { clearTimeout(setupTimer); };
-  // Eerste keer: automatisch vragen als er nog geen kanalen zijn
-  if (!NTFY_SIMON || !NTFY_JANNE) setTimeout(() => { if (!sessionStorage.getItem('torSetupAsked')) { sessionStorage.setItem('torSetupAsked', '1'); openSetup(); } }, 800);
+  // Eerste keer: automatisch het instellingenscherm tonen als er nog geen kanalen zijn
+  if (!NTFY_SIMON || !NTFY_JANNE) openSetup();
 
   setInterval(() => {
     checkCatAndDeadlines();
