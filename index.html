@@ -193,7 +193,7 @@
     .tasks-3col {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      grid-auto-flow: column;
+      grid-auto-flow: row;
       grid-auto-rows: 19px;
       gap: 3px 12px;
       align-content: start;
@@ -1539,8 +1539,7 @@
     const open = allTodos.filter(t => !t.done).slice().reverse();
     const doneT = allTodos.filter(t => t.done).slice().reverse();
     const ordered = open.concat(doneT);
-    const rowsNeeded = Math.max(1, Math.ceil(ordered.length / 2));
-    grid.style.gridTemplateRows = `repeat(${rowsNeeded}, 19px)`;
+    grid.style.gridTemplateRows = '';   // rij per rij: links, rechts, volgende rij...
     ordered.forEach(task => {
       const div = document.createElement('div');
       div.className = 'task-item' + (task.done ? ' done' : (taskIsRed(task) ? ' flash' : '')) + (task.hl ? ' hl' : '');
