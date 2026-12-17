@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
 
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
       background-color: #000000;
       color: #ffffff;
@@ -203,9 +203,25 @@
       overflow-y: auto;
       overflow-x: hidden;
       overscroll-behavior: contain;
-      scrollbar-width: none;
+      scrollbar-width: thin;
+      scrollbar-color: #ffffff #222222;
+      padding-right: 4px;
     }
-    .tasks-3col::-webkit-scrollbar { display: none; }
+    .tasks-3col::-webkit-scrollbar { width: 5px; }
+    .tasks-3col::-webkit-scrollbar-track { background: #222222; }
+    .tasks-3col::-webkit-scrollbar-thumb { background: #ffffff; }
+    .task-item .checkbox { flex-shrink: 0; width: 14px; height: 14px; }
+    .task-item.done span { text-decoration: line-through; color: #666666; }
+    .task-item.done .checkbox { background: #666666; }
+    .task-item.hl span { background: #e6ff00; color: #000000; padding: 0 2px; }
+    .task-item.done.hl span { background: #6b7300; color: #000000; }
+    .task-add { display: flex; gap: 4px; margin-top: 4px; flex-shrink: 0; }
+    .task-input { flex: 1; min-width: 0; background: #000000; color: #ffffff; border: 1px solid #555555; padding: 6px 6px; font-family: inherit; font-size: 12px; user-select: text; text-transform: uppercase; }
+    .task-input:focus { outline: none; border-color: #ffffff; }
+    .task-add-btn { background: #000000; color: #ffffff; border: 1px solid #ffffff; font-family: inherit; font-size: 16px; width: 34px; cursor: pointer; }
+    .task-add-btn:active { background: #ffffff; color: #000000; }
+    .chore-cell .laundry-item { align-self: stretch; flex: 1; justify-content: center; }
+    .flash-blue { box-shadow: inset 0 0 0 3px #3d7bff; }
 
     .task-item {
       display: flex;
@@ -342,6 +358,14 @@
     .agenda-item.wk { border-top: 1px solid #ffffff; padding-top: 2px; margin-top: 2px; }
     .agenda-date { flex-shrink: 0; width: 22px; }
     .agenda-title { overflow: hidden; text-overflow: ellipsis; }
+    .agenda-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; height: 140px; }
+    .agenda-col { display: flex; flex-direction: column; gap: 1px; overflow-y: auto; overflow-x: hidden; min-width: 0; scrollbar-width: none; }
+    .agenda-col::-webkit-scrollbar { display: none; }
+    .agenda-col + .agenda-col { border-left: 1px solid #333333; padding-left: 6px; }
+    .agenda-colhead { font-size: 8px; color: #777777; letter-spacing: 1px; margin-bottom: 2px; }
+    .agenda-col .agenda-item { min-width: 0; }
+    .agenda-col .agenda-date { width: 20px; flex-shrink: 0; }
+    .agenda-cols .agenda-empty { grid-column: 1 / -1; }
     .agenda-empty { font-size: 11px; color: #777777; }
     .laundry-item.finished .laundry-icon { opacity: 0.35; }
     .laundry-item.finished .laundry-count { background: #555555; }
@@ -602,12 +626,16 @@
   </div>
 
   <!-- TAKEN -->
-  <div class="middle-row" onclick="openModal('todos')">
+  <div class="middle-row">
     <div class="tasks-head">
     <div class="agenda-head">TAKEN</div>
     <div id="sync-state" class="sync-state"></div>
     </div>
     <div id="todo-grid" class="tasks-3col"></div>
+    <form class="task-add" onsubmit="addTodoInline(event)">
+      <input id="task-input" class="task-input" placeholder="+ nieuwe taak..." autocomplete="off" enterkeyhint="done">
+      <button type="submit" class="task-add-btn">+</button>
+    </form>
     <div id="tasks-more" class="tasks-more"></div>
   </div>
 
@@ -615,7 +643,7 @@
   <div class="agenda-wrap">
     <div id="agenda-cell" class="agenda-row">
       <div class="agenda-head" ontouchstart="setupPressStart(event)" ontouchend="setupPressEnd()" ontouchcancel="setupPressEnd()">AGENDA</div>
-      <div id="agenda-list"></div>
+      <div id="agenda-list" class="agenda-cols"></div>
     </div>
     <div class="list-icons">
       <div class="list-icon" onclick="openModal('groceries')"><svg width="26" height="26" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
@@ -1033,18 +1061,23 @@
     const input = document.getElementById('modal-input');
     const title = input.value.trim().toUpperCase();
     if (!title) return;
-    const newItem = { id: String(Date.now()), title, created: Date.now() };
-    appState[activeModalType].push(newItem);
+    addNewItem(activeModalType, title);
     input.value = '';
-    if (activeModalType === 'todos' && AGENDA_URL) {
+  };
+
+  function addNewItem(type, title) {
+    appState[type] = appState[type] || [];
+    const newItem = { id: String(Date.now()), title, created: Date.now() };
+    appState[type].push(newItem);
+    if (type === 'todos' && AGENDA_URL) {
       gasCall({ action: 'addTask', title }).then(r => {
         const t = (appState.todos || []).find(x => x.id === newItem.id);
         if (r && r.id && t && !t.gid) { t.gid = r.id; t.gts = Date.now(); saveState(); }
       }).catch(() => {});
     }
-    if (activeModalType === 'todos' || activeModalType === 'groceries') queueAddNotice(activeModalType, title);
+    if (type === 'todos' || type === 'groceries') queueAddNotice(type, title);
     saveState();
-  };
+  }
 
   // Meerdere toevoegingen kort na elkaar = 1 melding
   const addQueue = { todos: [], groceries: [] };
@@ -1066,10 +1099,47 @@
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) { flushAdds(); if (pendingNotifyTimer) { clearTimeout(pendingNotifyTimer); pendingNotifyTimer = null; flushQueued(); } } });
 
+  // Taak markeren (fluo) door op de tekst te tikken
+  window.toggleHighlight = function(id) {
+    const t = (appState.todos || []).find(x => x.id === id);
+    if (!t) return;
+    t.hl = !t.hl;
+    saveState();
+  };
+
+  // Taak toevoegen vanuit de tegel zelf
+  window.addTodoInline = function(e) {
+    e.preventDefault();
+    const input = document.getElementById('task-input');
+    const title = input.value.trim().toUpperCase();
+    if (!title) return;
+    addNewItem('todos', title);
+    input.value = '';
+  };
+
   window.completeItem = function(type, id) {
     const item = appState[type].find(t => t.id === id);
     if (!item) return;
     snapshotBeforeChange();
+    // Taken blijven doorstreept staan tot het einde van de dag; nog eens tikken = terug open (-1)
+    if (type === 'todos') {
+      appState.doneLog = appState.doneLog || {};
+      const td = getTodayString();
+      Object.keys(appState.doneLog).forEach(k => { if (k !== td) delete appState.doneLog[k]; });
+      if (!item.done) {
+        item.done = true; item.doneDate = td;
+        awardPoint('todos');
+        appState.doneLog[td] = (appState.doneLog[td] || 0) + 1;
+        recordUndoAndNotify(`${item.title} AFGEVINKT`, `${formatUser()}: ${item.title} afgevinkt`, 'other', { title: 'Taak afgevinkt', priority: 'low' }, [], googleAfter(type, item, 'completeTask'));
+      } else {
+        item.done = false; delete item.doneDate;
+        if (appState.scores[activeUser] > 0) appState.scores[activeUser] -= 1;
+        appState.doneLog[td] = Math.max(0, (appState.doneLog[td] || 0) - 1);
+        recordUndoAndNotify(`${item.title} WEER OPEN (-1)`, null, 'other', {}, [], googleAfter(type, item, 'reopenTask'));
+      }
+      saveState();
+      return;
+    }
     if (type === 'gifts') {
       if (!item.done) {
         item.done = true; item.doneAt = Date.now();
@@ -1330,6 +1400,9 @@
       appState.foldLeft = 4;
       changed = true;
     }
+    const doneBefore = (appState.todos || []).length;
+    appState.todos = (appState.todos || []).filter(t => !t.done || t.doneDate === today);
+    if (appState.todos.length !== doneBefore) changed = true;
     if (appState.dailyDate !== today) {
       // Dagtaak van een vorige dag niet gedaan? Dan komt hij op de takenlijst (knippert rood).
       if (appState.dailyDate && !appState.dailyDone) {
@@ -1391,6 +1464,7 @@
     return t.gts || 0;
   }
   function taskIsRed(t) {
+    if (t.done) return false;
     const c = taskCreated(t);
     return !!t.late || (c > 0 && Date.now() - c > TASK_OLD_MS);
   }
@@ -1457,35 +1531,34 @@
     document.getElementById('daily-title').innerText = todayTask.title;
     document.getElementById('daily-cell').classList.toggle('done', appState.dailyDone);
 
-    // Taken: 2 kolommen (eerst kolom 1 vol, dan kolom 2). Te veel? Laatste vakje = "..."
+    // Taken: 2 kolommen, nieuwste eerst, scrollbaar. Vakje = afvinken, tekst = markeren, tekst lang indrukken = verwijderen.
     const grid = document.getElementById('todo-grid');
+    const keepScroll = grid.scrollTop;
     grid.innerHTML = '';
     const allTodos = appState.todos || [];
-    // Alle taken, nieuwste eerst, 2 kolommen; de tegel scrollt als het er meer zijn
-    const newestFirst = allTodos.slice().reverse();
-    const rowsNeeded = Math.max(1, Math.ceil(newestFirst.length / 2));
+    const open = allTodos.filter(t => !t.done).slice().reverse();
+    const doneT = allTodos.filter(t => t.done).slice().reverse();
+    const ordered = open.concat(doneT);
+    const rowsNeeded = Math.max(1, Math.ceil(ordered.length / 2));
     grid.style.gridTemplateRows = `repeat(${rowsNeeded}, 19px)`;
-    const shown = newestFirst;
-    const overflow = false;
-    shown.forEach(task => {
+    ordered.forEach(task => {
       const div = document.createElement('div');
-      div.className = 'task-item' + (taskIsRed(task) ? ' flash' : '');
-      div.innerHTML = `<div class="checkbox"></div><span></span>`;
-      div.querySelector('span').textContent = String(task.title);
-      div.onclick = (e) => {
-        e.stopPropagation();
-        completeItem('todos', task.id);
-      };
+      div.className = 'task-item' + (task.done ? ' done' : (taskIsRed(task) ? ' flash' : '')) + (task.hl ? ' hl' : '');
+      const box = document.createElement('div'); box.className = 'checkbox';
+      box.onclick = (e) => { e.stopPropagation(); completeItem('todos', task.id); };
+      const span = document.createElement('span'); span.textContent = String(task.title);
+      let lpTimer = null, lpFired = false;
+      span.addEventListener('touchstart', () => { lpFired = false; lpTimer = setTimeout(() => { lpFired = true; deleteItem('todos', task.id); }, 700); }, { passive: true });
+      span.addEventListener('touchmove', () => clearTimeout(lpTimer), { passive: true });
+      span.addEventListener('touchend', () => clearTimeout(lpTimer));
+      span.addEventListener('contextmenu', (e) => e.preventDefault());
+      span.onclick = (e) => { e.stopPropagation(); if (lpFired) { lpFired = false; return; } toggleHighlight(task.id); };
+      div.appendChild(box); div.appendChild(span);
       grid.appendChild(div);
     });
-    if (overflow) {
-      const more = document.createElement('div');
-      more.className = 'task-item more';
-      more.innerHTML = `<span>... +${allTodos.length - shown.length}</span>`;
-      grid.appendChild(more);
-    }
+    grid.scrollTop = keepScroll;
     const doneToday = (appState.doneLog || {})[getTodayString()] || 0;
-    document.getElementById('tasks-more').innerText = `${allTodos.length} ${allTodos.length === 1 ? 'TAAK' : 'TAKEN'}  -  ${doneToday} VANDAAG AFGEVINKT`;
+    document.getElementById('tasks-more').innerText = `${open.length} ${open.length === 1 ? 'TAAK' : 'TAKEN'} OPEN  -  ${doneToday} VANDAAG AFGEVINKT`;
 
     document.getElementById('grocery-badge').innerText = (appState.groceries || []).length;
 
@@ -1563,7 +1636,7 @@
     let changed = false;
     // 1) lokaal gekoppelde taken die in Google niet meer open staan: weg (zonder punt)
     const before = appState.todos.length;
-    appState.todos = appState.todos.filter(t => !t.gid || open.has(t.gid) || window._gDone.has(t.gid) || (Date.now() - (t.gts || 0)) < 120000);
+    appState.todos = appState.todos.filter(t => t.done || !t.gid || open.has(t.gid) || window._gDone.has(t.gid) || (Date.now() - (t.gts || 0)) < 120000);
     if (appState.todos.length !== before) changed = true;
     // 2) nieuwe of nog niet gekoppelde taken uit Google
     list.forEach(g => {
@@ -1623,19 +1696,24 @@
       list.innerHTML = '<div class="agenda-empty">Geen evenementen</div>';
       return;
     }
-    const weekKey = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)).getTime();
-    let prevWeek = null;
-    events.slice(0, AGENDA_MAX).forEach(ev => {
-      const d = new Date(ev.start);
-      const when = d.toLocaleDateString('nl-BE', { weekday: 'short' }).replace('.', '');
-      const row = document.createElement('div');
-      const wk = weekKey(d);
-      row.className = 'agenda-item' + (prevWeek !== null && wk !== prevWeek ? ' wk' : '');
-      prevWeek = wk;
-      const a = document.createElement('span'); a.className = 'agenda-date'; a.textContent = when.toUpperCase();
-      const b = document.createElement('span'); b.className = 'agenda-title'; b.textContent = ev.title;
-      row.appendChild(a); row.appendChild(b);
-      list.appendChild(row);
+    // 2 kolommen: rest van deze week | volgende week (week = maandag t.e.m. zondag)
+    const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    const nextMon = new Date(t0); nextMon.setDate(t0.getDate() + (8 - (t0.getDay() || 7)));
+    const afterNext = new Date(nextMon); afterNext.setDate(nextMon.getDate() + 7);
+    const cols = [['DEZE WEEK', ev => new Date(ev.start) < nextMon], ['VOLGENDE WEEK', ev => { const s = new Date(ev.start); return s >= nextMon && s < afterNext; }]];
+    cols.forEach(([label, test]) => {
+      const col = document.createElement('div'); col.className = 'agenda-col';
+      const h = document.createElement('div'); h.className = 'agenda-colhead'; h.textContent = label; col.appendChild(h);
+      const evs = events.filter(test);
+      if (!evs.length) { const e = document.createElement('div'); e.className = 'agenda-empty'; e.textContent = '-'; col.appendChild(e); }
+      evs.forEach(ev => {
+        const d = new Date(ev.start);
+        const row = document.createElement('div'); row.className = 'agenda-item';
+        const a = document.createElement('span'); a.className = 'agenda-date'; a.textContent = d.toLocaleDateString('nl-BE', { weekday: 'short' }).replace('.', '').toUpperCase();
+        const t = document.createElement('span'); t.className = 'agenda-title'; t.textContent = ev.title;
+        row.appendChild(a); row.appendChild(t); col.appendChild(row);
+      });
+      list.appendChild(col);
     });
   }
 
@@ -1653,7 +1731,7 @@
       const data = await res.json();
       const now = Date.now();
       const events = (data.events || []).filter(ev => new Date(ev.end || ev.start).getTime() >= now)
-        .sort((x, y) => new Date(x.start) - new Date(y.start)).slice(0, AGENDA_MAX);
+        .sort((x, y) => new Date(x.start) - new Date(y.start));
       localStorage.setItem('torAgenda', JSON.stringify(events));
       renderAgenda(events);
       const js = { vrtList: data.vrtList || null, simonList: data.simonList || null, vrt: data.vrt || null, antwerpen: data.antwerpen || null };
