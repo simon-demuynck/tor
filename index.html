@@ -2310,7 +2310,7 @@
         fx.querySelectorAll('[data-perm]').forEach(e => e.remove());
         const add = (html) => { const d = document.createElement('div'); d.innerHTML = html; d.firstChild.dataset.perm = '1'; fx.appendChild(d.firstChild); };
         if (st.mode === 'sleep') ['Z', 'z', 'Z'].forEach((z, i) => add(`<span class="zzz loop-float" style="left:${74 + i * 9}%;top:${4 - i * 7}%;animation-delay:${i * 1.1}s">${z}</span>`));
-        if (st.thirsty || st.waterBad) add(`<img class="sweat" src="${TA.sweat}" style="left:84%;top:22%">`);
+        if (st.waterBad) add(`<img class="sweat" src="${TA.sweat}" style="left:84%;top:22%">`);
       }
     }
     const lfx = document.getElementById('litter-fx');
@@ -2507,12 +2507,11 @@
     const now = Date.now();
     if (now < TK_STATE.flashUntil) return;
     const need = [];
-    if (st.waterBad || st.thirsty) need.push('water');
-    if (st.litterBad || st.stinky) need.push('litter');
+    if (st.waterBad) need.push('water');
+    if (st.litterBad) need.push('litter');
     if (st.needDry) need.push('dry');
     if (st.needFold || document.querySelector('#fold-box.ready')) need.push('fold');
     if (st.needDish) need.push('dish');
-    if (st.dailyLate) need.push('star');
     if (st.mode === 'sleep') { thinkShow(null); return; }
     if (!need.length) { thinkShow(st.s.noodles ? 'bowl' : null, 'idle'); return; }
     if (now - TK_STATE.at > 3500) { TK_STATE.idx = (TK_STATE.idx + 1) % need.length; TK_STATE.at = now; }
