@@ -985,14 +985,15 @@
   // zo is het een 'eenvoudig' verzoek zonder CORS-controle, dat ook Firefox doorlaat.
   function ntfyPost(topic, message, o = {}) {
     const q = new URLSearchParams();
+    q.set('message', String(message || '').slice(0, 1500));
     if (o.title) q.set('title', o.title);
     if (o.priority) q.set('priority', o.priority);
     if (o.tags) q.set('tags', o.tags);
     if (o.delay) q.set('delay', o.delay);
-    return fetch(`https://ntfy.sh/${encodeURIComponent(topic)}?${q.toString()}`, {
-      method: 'POST', mode: 'no-cors', keepalive: true,
-      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-      body: message
+    const url = `https://ntfy.sh/${encodeURIComponent(topic)}/publish?${q.toString()}`;
+    return fetch(url, { mode: 'no-cors', cache: 'no-store' }).catch(() => {
+      // reserve: als fetch geweigerd wordt, laden als 'afbeelding' (werkt in elke browser)
+      new Image().src = url;
     });
   }
 
