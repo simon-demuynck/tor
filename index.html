@@ -885,6 +885,8 @@
     <label>AGENDA-LINK (/exec)<input id="set-agenda" class="setup-input" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="set-sound" style="width:18px;height:18px"> 8-BIT GELUIDJES VAN TOR</label>
     <div class="setup-btn" onclick="saveSetup()">OPSLAAN</div>
+    <div class="setup-btn" onclick="testNtfy()">TEST MELDING NAAR ALLEBEI</div>
+    <div id="ntfy-test-out" style="font-size:11px;line-height:1.5;color:#aaa;white-space:pre-line"></div>
     <div class="setup-btn share-btn" onclick="shareSetup()">DEEL MET <span id="share-who">JANNE</span></div>
     <div id="share-out" style="font-size:10px;color:#777;word-break:break-all;"></div>
     <div style="color:#777777;font-size:9px;">Wordt enkel op deze telefoon bewaard.</div>
@@ -974,6 +976,7 @@
       try {
         await fetch(`https://ntfy.sh/${topic}`, {
           method: 'POST',
+          keepalive: true,
           headers: {
             'Title': title,
             'Priority': priority,
@@ -1072,6 +1075,13 @@
       }, 5000);
     }
   }
+
+  // App naar de achtergrond of dicht: wachtende melding niet laten verloren gaan
+  function flushNow() {
+    if (pendingNotifyTimer) { clearTimeout(pendingNotifyTimer); pendingNotifyTimer = null; flushQueued(); }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushNow(); });
+  window.addEventListener('pagehide', flushNow);
 
   function snapshotBeforeChange() {
     previousSnapshot = JSON.parse(JSON.stringify(appState));
@@ -1337,7 +1347,7 @@
       const list = addQueue[t];
       if (!list.length) return;
       const label = t === 'todos' ? 'taken' : 'boodschappen';
-      sendNotification(`${formatUser()} zette op ${label}: ${list.join(', ')}`, 'other', { title: t === 'todos' ? 'Nieuwe taak' : 'Nieuwe boodschap', priority: 'low' });
+      sendNotification(`${formatUser()} zette op ${label}: ${list.join(', ')}`, 'other', { title: t === 'todos' ? 'Nieuwe taak' : 'Nieuwe boodschap', priority: 'default' });
       addQueue[t] = [];
     });
   }
@@ -1379,7 +1389,7 @@
         item.done = true; item.doneDate = td;
         awardPoint('todos');
         appState.doneLog[td] = (appState.doneLog[td] || 0) + 1;
-        recordUndoAndNotify(`${item.title} AFGEVINKT`, `${formatUser()}: ${item.title} afgevinkt`, 'other', { title: 'Taak afgevinkt', priority: 'low' }, [], googleAfter(type, item, 'completeTask'));
+        recordUndoAndNotify(`${item.title} AFGEVINKT`, `${formatUser()}: ${item.title} afgevinkt`, 'other', { title: 'Taak afgevinkt', priority: 'default' }, [], googleAfter(type, item, 'completeTask'));
       } else {
         item.done = false; delete item.doneDate;
         if (appState.scores[activeUser] > 0) { appState.scores[activeUser] -= 1; dayAdd(-1); }
@@ -1412,12 +1422,12 @@
     }
     if (type === 'groceries') {
       const empty = appState.groceries.length === 0;
-      recordUndoAndNotify(`${item.title} GEHAALD`, empty ? `${formatUser()}: alle boodschappen zijn gehaald` : null, 'other', { title: 'Boodschappen', priority: 'low' });
+      recordUndoAndNotify(`${item.title} GEHAALD`, empty ? `${formatUser()}: alle boodschappen zijn gehaald` : null, 'other', { title: 'Boodschappen', priority: 'default' });
       saveState();
       return;
     }
     const notifTitle = type === 'house' ? 'Klus gedaan' : 'Taak afgevinkt';
-    recordUndoAndNotify(`${item.title} AFGEVINKT`, `${formatUser()}: ${item.title} afgevinkt`, 'other', { title: notifTitle, priority: 'low' }, [], googleAfter(type, item, 'completeTask'));
+    recordUndoAndNotify(`${item.title} AFGEVINKT`, `${formatUser()}: ${item.title} afgevinkt`, 'other', { title: notifTitle, priority: 'default' }, [], googleAfter(type, item, 'completeTask'));
     saveState();
   };
 
@@ -1506,7 +1516,7 @@
     appState.lastWatered = Date.now();
     appState.waterAlertSent = false;
     awardPoint('cat');
-    recordUndoAndNotify(`WATER GERESET (+1)`, `${formatUser()}: TOR WATER GEGEVEN afgevinkt`, 'other', { title: 'Tor - water', priority: 'low' });
+    recordUndoAndNotify(`WATER GERESET (+1)`, `${formatUser()}: TOR WATER GEGEVEN afgevinkt`, 'other', { title: 'Tor - water', priority: 'default' });
     saveState();
   };
 
@@ -1515,7 +1525,7 @@
     appState.lastLitterCleaned = Date.now();
     appState.litterAlertSent = false;
     awardPoint('cat');
-    recordUndoAndNotify(`KATTENBAK GERESET (+1)`, `${formatUser()}: KATTENBAK SCHOONGEMAAKT afgevinkt`, 'other', { title: 'Tor - kattenbak', priority: 'low' });
+    recordUndoAndNotify(`KATTENBAK GERESET (+1)`, `${formatUser()}: KATTENBAK SCHOONGEMAAKT afgevinkt`, 'other', { title: 'Tor - kattenbak', priority: 'default' });
     saveState();
   };
 
@@ -1539,7 +1549,7 @@
     appState.dailyDone = true;
     const todayTask = weeklyTasks[new Date().getDay()].title;
     awardPoint('daily');
-    recordUndoAndNotify(`${todayTask} KLAAR (+1)`, `${formatUser()}: ${todayTask} afgevinkt`, 'other', { title: 'Dagtaak', priority: 'low' });
+    recordUndoAndNotify(`${todayTask} KLAAR (+1)`, `${formatUser()}: ${todayTask} afgevinkt`, 'other', { title: 'Dagtaak', priority: 'default' });
     saveState();
   };
 
@@ -1584,21 +1594,21 @@
         appState.washLeft -= 1;
         awardPoint('laundry');
         appState.lastWashAt = Date.now();
-        recordUndoAndNotify(`WAS -1 (NOG ${appState.washLeft})`, `${formatUser()}: WAS GESTART (nog ${appState.washLeft})`, 'other', { title: 'Was', priority: 'low' });
+        recordUndoAndNotify(`WAS -1 (NOG ${appState.washLeft})`, `${formatUser()}: WAS GESTART (nog ${appState.washLeft})`, 'other', { title: 'Was', priority: 'default' });
       }
     } else if (type === 'dry') {
       if (appState.dryLeft > 0) {
         appState.dryLeft -= 1;
         awardPoint('laundry');
         appState.lastDryAt = Date.now();
-        recordUndoAndNotify(`DROOG -1 (NOG ${appState.dryLeft})`, `${formatUser()}: DROOGKAST GESTART (nog ${appState.dryLeft})`, 'other', { title: 'Droogkast', priority: 'low' });
+        recordUndoAndNotify(`DROOG -1 (NOG ${appState.dryLeft})`, `${formatUser()}: DROOGKAST GESTART (nog ${appState.dryLeft})`, 'other', { title: 'Droogkast', priority: 'default' });
       }
     } else if (type === 'fold') {
       if (appState.foldLeft > 0) {
         appState.foldLeft -= 1;
         appState.lastFoldAt = Date.now();
         awardPoint('laundry');
-        recordUndoAndNotify(`PLOOI -1 (NOG ${appState.foldLeft})`, `${formatUser()}: WAS GEPLOOID (nog ${appState.foldLeft})`, 'other', { title: 'Plooien', priority: 'low' });
+        recordUndoAndNotify(`PLOOI -1 (NOG ${appState.foldLeft})`, `${formatUser()}: WAS GEPLOOID (nog ${appState.foldLeft})`, 'other', { title: 'Plooien', priority: 'default' });
       }
     }
     saveState();
@@ -1609,9 +1619,9 @@
     awardPoint('dish');
     if (type === 'run') appState.lastDishRunAt = Date.now(); else appState.lastDishEmptyAt = Date.now();
     if (type === 'run') {
-      recordUndoAndNotify('AFWASMACHINE GESTART (+1)', `${formatUser()}: AFWASMACHINE GESTART`, 'other', { title: 'Afwasmachine', priority: 'low' });
+      recordUndoAndNotify('AFWASMACHINE GESTART (+1)', `${formatUser()}: AFWASMACHINE GESTART`, 'other', { title: 'Afwasmachine', priority: 'default' });
     } else {
-      recordUndoAndNotify('AFWASMACHINE UITGEHAALD (+1)', `${formatUser()}: AFWASMACHINE UITGEHAALD`, 'other', { title: 'Afwasmachine', priority: 'low' });
+      recordUndoAndNotify('AFWASMACHINE UITGEHAALD (+1)', `${formatUser()}: AFWASMACHINE UITGEHAALD`, 'other', { title: 'Afwasmachine', priority: 'default' });
     }
     saveState();
   };
@@ -2077,7 +2087,7 @@
     if (v && v !== '-' && v !== had) {
       const naam = sportWho === 'simon' ? 'Simon' : 'Janne';
       const dag = k === getTodayString() ? 'vandaag' : new Date(k + 'T12:00').toLocaleDateString('nl-BE', { weekday: 'long', day: 'numeric', month: 'numeric' });
-      sendNotification(`${naam} deed ${v} (${dag})`, 'other', { title: 'Sport', priority: 'low', tags: 'muscle' });
+      sendNotification(`${naam} deed ${v} (${dag})`, 'other', { title: 'Sport', priority: 'default', tags: 'muscle' });
     }
     const limit = dayKey(daysBack(60));
     Object.keys(appState.sport[sportWho]).forEach(x => { if (x < limit) delete appState.sport[sportWho][x]; });
@@ -2569,6 +2579,22 @@
     document.getElementById('share-who').innerText = (ME === 'janne') ? 'SIMON' : 'JANNE';
     document.getElementById('share-out').innerText = '';
     document.getElementById('setup-modal').classList.add('open');
+  };
+  window.testNtfy = async function() {
+    const out = document.getElementById('ntfy-test-out');
+    const kan = { Simon: document.getElementById('set-simon').value.trim(), Janne: document.getElementById('set-janne').value.trim() };
+    const wie = document.getElementById('set-me').value || '?';
+    out.textContent = 'BEZIG...';
+    const lijnen = [];
+    for (const naam of ['Simon', 'Janne']) {
+      if (!kan[naam]) { lijnen.push(naam.toUpperCase() + ': GEEN KANAAL INGEVULD'); continue; }
+      try {
+        const r = await fetch('https://ntfy.sh/' + kan[naam], { method: 'POST', headers: { 'Title': 'TOR test' }, body: 'Test vanuit de app (telefoon van ' + wie + ')' });
+        lijnen.push(naam.toUpperCase() + ' (' + kan[naam] + '): ' + (r.ok ? 'VERSTUURD' : 'FOUT ' + r.status));
+      } catch (e) { lijnen.push(naam.toUpperCase() + ': GEEN VERBINDING MET NTFY'); }
+    }
+    lijnen.push(wie === '?' ? 'LET OP: KIES BIJ "DEZE TELEFOON IS VAN" WIE JE BENT' : '');
+    out.textContent = lijnen.join('\n');
   };
   window.closeSetup = function() {
     document.getElementById('setup-modal').classList.remove('open');
