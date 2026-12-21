@@ -971,24 +971,29 @@
     }
     const title = opts.title || 'TOR';
     const priority = opts.priority || 'default';
-    for (const { topic } of recipients) {
+    for (const { topic, name } of recipients) {
       if (!topic || topic.includes("verander-dit")) continue;
       try {
-        await fetch(`https://ntfy.sh/${topic}`, {
-          method: 'POST',
-          keepalive: true,
-          headers: {
-            'Title': title,
-            'Priority': priority,
-            ...(opts.delay ? { 'Delay': opts.delay } : {}),
-            ...(opts.tags ? { 'Tags': opts.tags } : {})
-          },
-          body: message
-        });
+        await ntfyPost(topic, message, { title, priority, tags: opts.tags, delay: opts.delay });
       } catch (e) {
         console.error("Notificatie fout:", e);
       }
     }
+  }
+
+  // Titel, prioriteit en tags gaan mee in de URL en de tekst als gewone body:
+  // zo is het een 'eenvoudig' verzoek zonder CORS-controle, dat ook Firefox doorlaat.
+  function ntfyPost(topic, message, o = {}) {
+    const q = new URLSearchParams();
+    if (o.title) q.set('title', o.title);
+    if (o.priority) q.set('priority', o.priority);
+    if (o.tags) q.set('tags', o.tags);
+    if (o.delay) q.set('delay', o.delay);
+    return fetch(`https://ntfy.sh/${encodeURIComponent(topic)}?${q.toString()}`, {
+      method: 'POST', mode: 'no-cors', keepalive: true,
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: message
+    });
   }
 
   // --- PIXEL ICON PNGs (base64) ---
@@ -2589,9 +2594,9 @@
     for (const naam of ['Simon', 'Janne']) {
       if (!kan[naam]) { lijnen.push(naam.toUpperCase() + ': GEEN KANAAL INGEVULD'); continue; }
       try {
-        const r = await fetch('https://ntfy.sh/' + kan[naam], { method: 'POST', headers: { 'Title': 'TOR test' }, body: 'Test vanuit de app (telefoon van ' + wie + ')' });
-        lijnen.push(naam.toUpperCase() + ' (' + kan[naam] + '): ' + (r.ok ? 'VERSTUURD' : 'FOUT ' + r.status));
-      } catch (e) { lijnen.push(naam.toUpperCase() + ': GEEN VERBINDING MET NTFY'); }
+        await ntfyPost(kan[naam], 'Test vanuit de app (telefoon van ' + wie + ')', { title: 'TOR test', priority: 'default' });
+        lijnen.push(naam.toUpperCase() + ' (' + kan[naam] + '): VERSTUURD');
+      } catch (e) { lijnen.push(naam.toUpperCase() + ': GEBLOKKEERD (' + (e && e.message || e) + ')'); }
     }
     lijnen.push(wie === '?' ? 'LET OP: KIES BIJ "DEZE TELEFOON IS VAN" WIE JE BENT' : '');
     out.textContent = lijnen.join('\n');
