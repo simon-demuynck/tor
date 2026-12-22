@@ -844,6 +844,66 @@
     .stack .blk.sel { background: var(--yel); color: #000; }
     .blk-tip { position: absolute; z-index: 6; display: none; max-width: 180px; background: #f2f2f2; color: #000; font-family: 'Silkscreen', monospace; font-size: 9px; padding: 4px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 3px 3px 0 #555; }
     .blk-tip.on { display: block; }
+
+    /* takenlijst een derde smaller */
+    .main7 { grid-template-columns: 62vw 56vw !important; }
+    .main7 > .catzone2::after { width: calc(118vw + 14px) !important; }
+    /* Tor begint rechts van de linkerrand van de takenlijst */
+    .main7 > .catzone2 .pet { left: calc(62vw + 6px) !important; }
+    .main7 > .catzone2 .noodles { left: calc(62vw - 46px) !important; }
+    .think { left: calc(62vw + 108px) !important; }
+    /* totale punten onder het weer */
+    .main7 > .catzone2 .samen { left: 4px !important; right: auto !important; top: 42px !important; text-align: left; }
+    /* NU-taak die over middernacht ging: rood knipperen */
+    .tx .task-item.late { animation: lateblink 1s steps(1) infinite !important; }
+    @keyframes lateblink { 0% { background: #e10600; color: #fff; } 50% { background: transparent; color: inherit; } }
+
+    /* 4 toestellen op 1 rij */
+    .sg9 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+    .sg9 > * { height: 54px !important; }
+    .sg9 .srow { flex-direction: column !important; gap: 2px !important; }
+    /* water en kattenbak rechts van Tor (zichtbaar als je naar rechts veegt) */
+    .topbtn { position: absolute !important; bottom: 12px; width: 62px; height: 58px; background: #000; border: 2px solid #f2f2f2 !important; box-shadow: var(--ex); color: #f2f2f2;
+      flex-direction: column !important; align-items: center; justify-content: center; gap: 2px; z-index: 3; }
+    .topbtn.tb1 { left: calc(62vw + 116px); }
+    .topbtn.tb2 { left: calc(62vw + 186px); }
+    .topbtn .sic, .topbtn .bic { width: 24px !important; height: 24px !important; margin: 0 !important; }
+    .topbtn .sn { font-family: 'Silkscreen', monospace; font-weight: 400; font-size: 11px; }
+    .topbtn.flash { background: var(--ora) !important; color: #000 !important; }
+    .topbtn.tap { background: var(--yel) !important; color: #000 !important; }
+    .think { left: calc(62vw + 132px) !important; top: 4px !important; }
+    /* winkel / cadeau / klus bovenaan de takenlijst */
+    .lrow2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 10px; }
+    .lrow2 .lbtn { height: 38px; background: #000; border: 2px solid #f2f2f2 !important; box-shadow: 3px 3px 0 #f2f2f2; color: #f2f2f2; flex-direction: row !important; justify-content: center; align-items: center; gap: 6px; }
+    .lrow2 .lbtn svg, .lrow2 .lbtn .bic { width: 20px !important; height: 20px !important; }
+    .lrow2 .lbtn b { font-family: 'Silkscreen', monospace; font-weight: 400; font-size: 12px; }
+    .lrow2 .lbtn.tap { background: var(--yel) !important; color: #000 !important; }
+    /* agenda groter en duidelijker */
+    .c-row { min-height: 29px !important; font-size: 10.5px !important; gap: 5px !important; }
+    .c-row, .cal-head { grid-template-columns: 50px 1fr 1fr !important; }
+    .c-row.fut, .c-tom .c-row:last-child, .c-today .c-row:nth-child(2) { grid-template-columns: 50px 1fr !important; }
+    .c-sp { height: 23px !important; font-size: 9.5px !important; }
+    .c-d { font-size: 10px; }
+    .c-k { font-size: 7.5px !important; }
+    .cal .pl1 .av { width: 34px !important; height: 38px !important; }
+
+    /* water + kattenbak: klein, uiterst rechts, op de lijn, op elkaar (enkel zichtbaar na vegen) */
+    .topbtn { width: 64px !important; height: 30px !important; flex-direction: row !important; gap: 5px !important; box-shadow: 3px 3px 0 #f2f2f2 !important; bottom: auto !important; }
+    .topbtn.tb1, .topbtn.tb2 { left: calc(118vw - 70px) !important; }
+    .topbtn.tb1 { top: calc(118px - 6px - 30px - 30px - 6px) !important; }
+    .topbtn.tb2 { top: calc(118px - 6px - 30px) !important; }
+    .topbtn .sic, .topbtn .bic { width: 18px !important; height: 18px !important; }
+    .topbtn .sn { font-size: 10px !important; }
+    /* geen rode/oranje symbolen bij Tor */
+    .think.need { color: #f2f2f2 !important; border-color: #f2f2f2 !important; }
+    /* morgen zonder lijn eronder */
+    .c-tom { border-bottom: none !important; }
+    /* kleine blokjes, 3 per rij, recht boven het figuurtje */
+    .stack.stk-top { width: 52px !important; gap: 2px; justify-content: center !important; }
+    #stack-janne, #stack-simon { left: 0; }
+    .stack .blk { width: 16px !important; height: 16px !important; }
+    .stack .blk svg { width: 11px !important; height: 11px !important; }
+    .stack .blk.more { width: 52px !important; }
   </style>
 </head>
 <body>
@@ -854,7 +914,10 @@
         <span id="tor-mood-label" class="hide"></span>
         <div class="samen"><span id="score-total">0</span></div>
         <div class="wx wx-top"><span id="wx-icon" class="wx-icon"></span><b id="wx-temp"></b></div>
-        <div id="blk-tip" class="blk-tip"></div><div class="stack stk-top" id="stack-janne"></div><div class="stack stk-top" id="stack-simon"></div>
+        <div id="blk-tip" class="blk-tip"></div>
+        <div id="water-row" class="srow topbtn tb1" onclick="giveWater()"><span class="sl2"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 6 6.5 9 6.5 12.2a6.5 6.5 0 0 1-13 0C5.5 12 8 9 12 3z"/></svg></span><b id="st-water" class="sn"></b></div>
+        <div id="litter-row" class="srow topbtn tb2" onclick="cleanLitter()"><span class="sl2"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18l-2 8H5z"/><path d="M9.5 11q0-2.3 2.5-2.3t2.5 2.3M11 8.7q1-2 2 0"/></svg></span><b id="st-litter" class="sn"></b><b id="litter-text" class="hide"></b><div id="litter-fx" class="hide"></div></div>
+<div class="stack stk-top" id="stack-janne"></div><div class="stack stk-top" id="stack-simon"></div>
         <div id="tor-think" class="think"><i class="d1"></i><i class="d2"></i><div class="tk-in"></div></div>
         <div id="tor-bubble" class="bubble hide"></div>
         <div id="tor-pet" class="pet" onclick="petTor(event)">
@@ -894,12 +957,7 @@
         <div id="wash-box" class="srow mach" ontouchstart="laundryPressStart('wash',event)" ontouchend="laundryPressEnd('wash',event)" ontouchcancel="laundryPressCancel('wash')" onmousedown="laundryPressStart('wash',event)" onmouseup="laundryPressEnd('wash',event)" onmouseleave="laundryPressCancel('wash')" oncontextmenu="return false"><span class="sl2"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 7.5h16"/><circle cx="7" cy="5.3" r=".6" fill="currentColor"/><circle cx="12" cy="14" r="4.3"/><path d="M9 14.5q1.5-1.5 3 0t3 0"/></svg><i id="sun-badge-wash" class="sun-tag">ZON</i></span><b id="wash-count" class="sn">3</b><span id="t-wash" class="hide"></span></div>
         <div id="dry-box" class="srow mach" ontouchstart="laundryPressStart('dry',event)" ontouchend="laundryPressEnd('dry',event)" ontouchcancel="laundryPressCancel('dry')" onmousedown="laundryPressStart('dry',event)" onmouseup="laundryPressEnd('dry',event)" onmouseleave="laundryPressCancel('dry')" oncontextmenu="return false"><span class="sl2"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 7.5h16M7 5.3h3"/><circle cx="12" cy="14" r="4.3"/><circle cx="12" cy="11.8" r=".7" fill="currentColor"/><circle cx="10.2" cy="15" r=".7" fill="currentColor"/><circle cx="13.8" cy="15" r=".7" fill="currentColor"/></svg></span><b id="dry-count" class="sn">3</b><span id="t-dry" class="hide"></span></div>
         <div id="fold-box" class="srow" ontouchstart="laundryPressStart('fold',event)" ontouchend="laundryPressEnd('fold',event)" ontouchcancel="laundryPressCancel('fold')" onmousedown="laundryPressStart('fold',event)" onmouseup="laundryPressEnd('fold',event)" onmouseleave="laundryPressCancel('fold')" oncontextmenu="return false"><span class="sl2"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 4 4 7l2 3.2 2-1V20h8V9.2l2 1L20 7l-4.5-3q-3.5 2.6-7 0z"/></svg></span><b id="fold-count" class="sn">3</b></div>
-        <div id="water-row" class="srow" onclick="giveWater()"><span class="sl2"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 6 6.5 9 6.5 12.2a6.5 6.5 0 0 1-13 0C5.5 12 8 9 12 3z"/></svg></span><b id="st-water" class="sn"></b></div>
         <div id="dish-box" class="srow mach" ontouchstart="dishPressStart(event)" ontouchend="dishPressEnd(event)" ontouchcancel="dishPressCancel()" onmousedown="dishPressStart(event)" onmouseup="dishPressEnd(event)" onmouseleave="dishPressCancel()" oncontextmenu="return false"><span class="sl2"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 7.5h16M8 11h8M8.5 14v4M12 13v5M15.5 14v4"/></svg></span><b id="st-dish" class="sn"></b><span id="t-dish" class="hide"></span></div>
-        <div id="litter-row" class="srow" onclick="cleanLitter()"><span class="sl2"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18l-2 8H5z"/><path d="M9.5 11q0-2.3 2.5-2.3t2.5 2.3M11 8.7q1-2 2 0"/></svg></span><b id="st-litter" class="sn"></b><b id="litter-text" class="hide"></b><div id="litter-fx" class="hide"></div></div>
-          <div class="lbtn" onclick="openModal('groceries')" title="WINKEL"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.5l2 11h10.5l2-7.5H7"/><circle cx="9" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/></svg><b id="grocery-badge">0</b></div>
-          <div class="lbtn" onclick="openModal('gifts')" title="CADEAU"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10"/><rect x="3" y="7" width="18" height="3"/><path d="M12 7v13M12 7c-2-4-6-3-4 0M12 7c2-4 6-3 4 0"/></svg><b id="gift-badge">0</b></div>
-          <div class="lbtn" onclick="openModal('house')" title="KLUS"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg><b id="house-badge">0</b></div>
         </div>
       </div>
 
@@ -907,6 +965,11 @@
     </section>
     <section class="rcol">
       <div class="tasks">
+        <div class="lrow2">
+          <div class="lbtn" onclick="openModal('groceries')" title="WINKEL"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.5l2 11h10.5l2-7.5H7"/><circle cx="9" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/></svg><b id="grocery-badge">0</b></div>
+          <div class="lbtn" onclick="openModal('gifts')" title="CADEAU"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10"/><rect x="3" y="7" width="18" height="3"/><path d="M12 7v13M12 7c-2-4-6-3-4 0M12 7c2-4 6-3 4 0"/></svg><b id="gift-badge">0</b></div>
+          <div class="lbtn" onclick="openModal('house')" title="KLUS"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg><b id="house-badge">0</b></div>
+        </div>
         <div class="task-list" id="task-list">
           <div class="tsec">NU</div>
           <div id="daily-cell" class="daily" ontouchstart="dailyPressStart(event)" ontouchend="dailyPressEnd(event)" ontouchcancel="dailyPressCancel()" onmousedown="dailyPressStart(event)" onmouseup="dailyPressEnd(event)" oncontextmenu="return false">
@@ -1121,7 +1184,7 @@
   };
 
   const weeklyTasks = {
-    0: { title: 'BED VERVERSEN', icon: pixelIcons.bed },
+    0: { get title() { return isoWeek(new Date()).num % 2 ? 'KOFFIEZET KUISEN' : 'BED VERVERSEN'; }, icon: pixelIcons.bed },
     1: { title: 'PLANTEN WATER GEVEN', icon: pixelIcons.plant },
     2: { title: 'STOFZUIGEN', icon: pixelIcons.vacuum },
     3: { title: 'VUILNIS BUITEN', icon: pixelIcons.trash },
@@ -1459,8 +1522,8 @@
     ['todos', 'groceries'].forEach(t => {
       const list = addQueue[t];
       if (!list.length) return;
-      const label = t === 'todos' ? 'taken' : 'boodschappen';
-      sendNotification(`${formatUser()} zette op ${label}: ${list.join(', ')}`, 'other', { title: t === 'todos' ? 'Nieuwe taak' : 'Nieuwe boodschap', priority: 'default' });
+      const label = t === 'todos' ? 'Taak' : 'Boodschap';
+      sendNotification(list.map(x => `+ ${label} '${x}'`).join('\n'), 'other', { title: formatUser() });
       addQueue[t] = [];
     });
   }
@@ -1503,7 +1566,7 @@
         pendingLabel = item.title;
         awardPoint('todos');
         appState.doneLog[td] = (appState.doneLog[td] || 0) + 1;
-        recordUndoAndNotify(`${item.title} AFGEVINKT`, `${formatUser()}: ${item.title} afgevinkt`, 'other', { title: 'Taak afgevinkt', priority: 'default' }, [], googleAfter(type, item, 'completeTask'));
+        recordUndoAndNotify(`${item.title} AFGEVINKT`, `✅ Taak '${item.title}'`, 'other', { title: formatUser() }, [], googleAfter(type, item, 'completeTask'));
       } else {
         item.done = false; delete item.doneDate;
         if (appState.scores[activeUser] > 0) { appState.scores[activeUser] -= 1; dayAdd(-1); }
@@ -1541,12 +1604,12 @@
     }
     if (type === 'groceries') {
       const empty = appState.groceries.length === 0;
-      recordUndoAndNotify(`${item.title} GEHAALD`, empty ? `${formatUser()}: alle boodschappen zijn gehaald` : null, 'other', { title: 'Boodschappen', priority: 'default' });
+      recordUndoAndNotify(`${item.title} GEHAALD`, empty ? `🛒 Alle boodschappen gehaald` : null, 'other', { title: formatUser() });
       saveState();
       return;
     }
-    const notifTitle = type === 'house' ? 'Klus gedaan' : 'Taak afgevinkt';
-    recordUndoAndNotify(`${item.title} AFGEVINKT`, `${formatUser()}: ${item.title} afgevinkt`, 'other', { title: notifTitle, priority: 'default' }, [], googleAfter(type, item, 'completeTask'));
+    const soort = type === 'house' ? '🔨 Klus' : type === 'gifts' ? '🎁 Cadeau' : '✅ Taak';
+    recordUndoAndNotify(`${item.title} AFGEVINKT`, `${soort} '${item.title}'`, 'other', { title: formatUser() }, [], googleAfter(type, item, 'completeTask'));
     saveState();
   };
 
@@ -1577,7 +1640,7 @@
       resetFiredAt = Date.now();
       snapshotBeforeChange();
       appState.scores = { simon: 0, janne: 0 };
-      recordUndoAndNotify('KLASSEMENT GERESET', `${formatUser()}: KLASSEMENT GERESET`, 'other', { title: 'Klassement' });
+      recordUndoAndNotify('KLASSEMENT GERESET', `🔄 Punten op 0`, 'other', { title: formatUser() });
       saveState();
     }, 800);
   };
@@ -1624,7 +1687,7 @@
       appState.scores = { simon: 0, janne: 0 };
       appState.noodles = true;
       setTimeout(() => { if (window.torReact) window.torReact('level'); }, 300);
-      setTimeout(() => { if (appState.noodles) sendNotification('100 punten! Er staat een bord noedels klaar bij Tor', 'other', { title: '100 punten', tags: 'ramen' }); }, 6000);
+      setTimeout(() => { if (appState.noodles) sendNotification('🍜 100 punten!', 'other', { title: 'Tor' }); }, 6000);
     }
   }
 
@@ -1651,7 +1714,7 @@
     appState.lastWatered = Date.now();
     appState.waterAlertSent = false;
     awardPoint('water');
-    recordUndoAndNotify(`WATER GERESET (+1)`, `${formatUser()}: TOR WATER GEGEVEN afgevinkt`, 'other', { title: 'Tor - water', priority: 'default' });
+    recordUndoAndNotify(`WATER GERESET (+1)`, `💧 Water Tor`, 'other', { title: formatUser() });
     saveState();
   };
 
@@ -1660,7 +1723,7 @@
     appState.lastLitterCleaned = Date.now();
     appState.litterAlertSent = false;
     awardPoint('litter');
-    recordUndoAndNotify(`KATTENBAK GERESET (+1)`, `${formatUser()}: KATTENBAK SCHOONGEMAAKT afgevinkt`, 'other', { title: 'Tor - kattenbak', priority: 'default' });
+    recordUndoAndNotify(`KATTENBAK GERESET (+1)`, `🧹 Kattenbak`, 'other', { title: formatUser() });
     saveState();
   };
 
@@ -1685,7 +1748,7 @@
     const todayTask = weeklyTasks[new Date().getDay()].title;
     pendingLabel = 'DAGTAAK: ' + todayTask;
     awardPoint('daily');
-    recordUndoAndNotify(`${todayTask} KLAAR (+1)`, `${formatUser()}: ${todayTask} afgevinkt`, 'other', { title: 'Dagtaak', priority: 'default' });
+    recordUndoAndNotify(`${todayTask} KLAAR (+1)`, `⭐ Dagtaak '${todayTask}'`, 'other', { title: formatUser() });
     saveState();
   };
 
@@ -1730,21 +1793,21 @@
         appState.washLeft -= 1;
         awardPoint('wash');
         appState.lastWashAt = Date.now();
-        recordUndoAndNotify(`WAS -1 (NOG ${appState.washLeft})`, `${formatUser()}: WAS GESTART (nog ${appState.washLeft})`, 'other', { title: 'Was', priority: 'default' });
+        recordUndoAndNotify(`WAS -1 (NOG ${appState.washLeft})`, `🧺 Was gestart`, 'other', { title: formatUser() });
       }
     } else if (type === 'dry') {
       if (appState.dryLeft > 0) {
         appState.dryLeft -= 1;
         awardPoint('dry');
         appState.lastDryAt = Date.now();
-        recordUndoAndNotify(`DROOG -1 (NOG ${appState.dryLeft})`, `${formatUser()}: DROOGKAST GESTART (nog ${appState.dryLeft})`, 'other', { title: 'Droogkast', priority: 'default' });
+        recordUndoAndNotify(`DROOG -1 (NOG ${appState.dryLeft})`, `🌀 Droogkast gestart`, 'other', { title: formatUser() });
       }
     } else if (type === 'fold') {
       if (appState.foldLeft > 0) {
         appState.foldLeft -= 1;
         appState.lastFoldAt = Date.now();
         awardPoint('fold');
-        recordUndoAndNotify(`PLOOI -1 (NOG ${appState.foldLeft})`, `${formatUser()}: WAS GEPLOOID (nog ${appState.foldLeft})`, 'other', { title: 'Plooien', priority: 'default' });
+        recordUndoAndNotify(`PLOOI -1 (NOG ${appState.foldLeft})`, `👕 Was geplooid`, 'other', { title: formatUser() });
       }
     }
     saveState();
@@ -1756,9 +1819,9 @@
     awardPoint('dish');
     if (type === 'run') appState.lastDishRunAt = Date.now(); else appState.lastDishEmptyAt = Date.now();
     if (type === 'run') {
-      recordUndoAndNotify('AFWASMACHINE GESTART (+1)', `${formatUser()}: AFWASMACHINE GESTART`, 'other', { title: 'Afwasmachine', priority: 'default' });
+      recordUndoAndNotify('AFWASMACHINE GESTART (+1)', `🍽 Afwas aangezet`, 'other', { title: formatUser() });
     } else {
-      recordUndoAndNotify('AFWASMACHINE UITGEHAALD (+1)', `${formatUser()}: AFWASMACHINE UITGEHAALD`, 'other', { title: 'Afwasmachine', priority: 'default' });
+      recordUndoAndNotify('AFWASMACHINE UITGEHAALD (+1)', `🍽 Afwas uitgehaald`, 'other', { title: formatUser() });
     }
     saveState();
   };
@@ -1838,6 +1901,7 @@
       appState.foldLeft = 3;
       changed = true;
     }
+    ['washLeft', 'dryLeft', 'foldLeft'].forEach(k => { if ((appState[k] ?? 3) > 3) { appState[k] = 3; changed = true; } });
     const doneBefore = (appState.todos || []).length;
     appState.todos = (appState.todos || []).filter(t => !t.done || t.doneDate === today);
     if (appState.todos.length !== doneBefore) changed = true;
@@ -1993,7 +2057,11 @@
       span.addEventListener('contextmenu', (e) => e.preventDefault());
       span.onclick = (e) => { e.stopPropagation(); if (lpFired) { lpFired = false; return; } toggleHighlight(task.id); };
       div.appendChild(box); div.appendChild(span);
-      ((!task.done && (task.hl || taskIsRed(task))) ? nowGrid : grid).appendChild(div);
+      const inNu = !task.done && (task.hl || taskIsRed(task));
+      if (inNu && !task.nuSince) task.nuSince = getTodayString();
+      if (!inNu && task.nuSince) delete task.nuSince;
+      if (inNu && task.nuSince < getTodayString()) div.classList.add('late');
+      (inNu ? nowGrid : grid).appendChild(div);
     });
     scroller.scrollTop = keepScroll;
     const doneToday = (appState.doneLog || {})[getTodayString()] || 0;
@@ -2121,9 +2189,9 @@
       const d = daysBack(-n);
       if (n < 0) h += `<div class="c-row past">${lbl(d)}${sp('janne', d)}${sp('simon', d)}</div>`;
       else if (n === 0) h += `<div class="c-today">
-          <div class="c-row">${lbl(d)}${sp('janne', d, true)}${sp('simon', d, true)}</div>
-          <div class="c-row"><i class="c-k">AGENDA</i><span class="c-ag">${esc(agendaOn(d)) || '-'}</span></div>
-          <div class="c-row"><i class="c-k">WERK</i><span class="c-w">${esc(werk('janne', d)) || '-'}</span><span class="c-w">${esc(werk('simon', d)) || '-'}</span></div>
+          <div class="c-row"><i class="c-k"></i>${sp('janne', d, true)}${sp('simon', d, true)}</div>
+          <div class="c-row">${lbl(d)}<span class="c-ag">${esc(agendaOn(d)) || '-'}</span></div>
+          <div class="c-row"><i class="c-k"></i><span class="c-w">${esc(werk('janne', d)) || '-'}</span><span class="c-w">${esc(werk('simon', d)) || '-'}</span></div>
         </div>`;
       else if (n === 1) h += `<div class="c-tom">
           <div class="c-row">${lbl(d)}<span class="c-w">${esc(werk('janne', d)) || '-'}</span><span class="c-w">${esc(werk('simon', d)) || '-'}</span></div>
@@ -2235,7 +2303,7 @@
     if (v && v !== '-' && v !== had) {
       const naam = sportWho === 'simon' ? 'Simon' : 'Janne';
       const dag = k === getTodayString() ? 'vandaag' : new Date(k + 'T12:00').toLocaleDateString('nl-BE', { weekday: 'long', day: 'numeric', month: 'numeric' });
-      sendNotification(`${naam} deed ${v} (${dag})`, 'other', { title: 'Sport', priority: 'default', tags: 'muscle' });
+      sendNotification(`💪 ${v}` + (k === getTodayString() ? '' : ` (${dag})`), 'other', { title: naam });
     }
     const limit = dayKey(daysBack(60));
     Object.keys(appState.sport[sportWho]).forEach(x => { if (x < limit) delete appState.sport[sportWho][x]; });
@@ -2634,7 +2702,20 @@
     });
     if (changed) saveState();
   }
+  function placeStacks() {
+    const zone = document.getElementById('tor-tile'); if (!zone) return;
+    const z = zone.getBoundingClientRect();
+    ['janne', 'simon'].forEach(who => {
+      const st = document.getElementById('stack-' + who);
+      const av = document.querySelector('.cal img.av[alt="' + (who === 'janne' ? 'Janne' : 'Simon') + '"]');
+      if (!st || !av) return;
+      const a = av.getBoundingClientRect();
+      const left = Math.round(a.left + a.width / 2 - z.left - st.offsetWidth / 2 + (zone.parentElement.scrollLeft ? 0 : 0));
+      if (st.style.left !== left + 'px') st.style.setProperty('left', left + 'px', 'important');
+    });
+  }
   function renderStacks() {
+    placeStacks();
     if (remoteReady) { fixGroceryDupes(); fillTaskLabels(); }
     const log = appState.dayLog || {}, td = getTodayString();
     ['janne', 'simon'].forEach(who => {
