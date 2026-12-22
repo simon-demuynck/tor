@@ -904,6 +904,9 @@
     .stack .blk { width: 16px !important; height: 16px !important; }
     .stack .blk svg { width: 11px !important; height: 11px !important; }
     .stack .blk.more { width: 52px !important; }
+
+    /* geen symbolen bij Tor */
+    .think, .fx .sweat { display: none !important; }
   </style>
 </head>
 <body>
@@ -2485,7 +2488,8 @@
     mood += TOR.petBonus;
     mood = Math.max(0, Math.min(100, Math.round(mood)));
     // 'sad' = boos kijken: water of kattenbak is niet in orde
-    const mode = (waterBad || litterBad) ? 'sad' : night ? 'sleep' : mood < 55 ? 'meh' : 'happy';
+    const lateNu = (s.todos || []).some(t => !t.done && t.nuSince && t.nuSince < td);
+    const mode = (waterBad || litterBad || lateNu) ? 'sad' : night ? 'sleep' : 'happy';
     return { s, now, h, td, waterMs, litterMs, waterBad, litterBad, thirsty, stinky, night, dailyOpen, dailyLate, needDry, needFold, needDish,
              runWash, runDry, runDish, w, d, dr, open, oldT, mySport, sportToday, sunny, mood, mode };
   }
@@ -2782,8 +2786,8 @@
   // Achterstallig in huis = automatisch een taak bij NU (vakje = meteen gedaan)
   function renderNow(st) {
     const items = [];
-    if (st.waterBad) items.push(['WATER GEVEN AAN TOR', 'giveWater()']);
-    if (st.litterBad) items.push(['KATTENBAK VERSCHONEN', 'cleanLitter()']);
+    if (st.waterBad) items.push(['WATER GEVEN AAN TOR', 'giveWater()', 1]);
+    if (st.litterBad) items.push(['KATTENBAK VERSCHONEN', 'cleanLitter()', 1]);
     if (st.needDry) items.push(['WAS IN DE DROOGKAST', "tickLaundryDown('dry')"]);
     if (st.needFold || document.querySelector('#fold-box.ready')) items.push(['WAS PLOOIEN', "tickLaundryDown('fold')"]);
     if (st.needDish) items.push(['AFWASMACHINE UITHALEN', "dishwasherTap('empty')"]);
@@ -2791,7 +2795,7 @@
     const box = document.getElementById('now-auto');
     if (!box || box.dataset.key === key) return;
     box.dataset.key = key;
-    box.innerHTML = items.map(([t, fn]) => `<div class="task-item flash auto"><div class="check-hit" onclick="event.stopPropagation(); ${fn}"><div class="checkbox"></div></div><span>${t}</span></div>`).join('');
+    box.innerHTML = items.map(([t, fn, late]) => `<div class="task-item flash auto${late ? ' late' : ''}"><div class="check-hit" onclick="event.stopPropagation(); ${fn}"><div class="checkbox"></div></div><span>${t}</span></div>`).join('');
   }
 
 
