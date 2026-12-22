@@ -833,6 +833,17 @@
     .wx-top b { font-family: 'Silkscreen', monospace; font-weight: 400; font-size: 15px; }
     .tcnt { border: none !important; background: none !important; padding: 0 2px !important; }
     .tcnt .tc-n { font-size: 18px; }
+
+    /* blokjes: 4 breed, iets groter, aantikbaar */
+    .stack.stk-top { width: 94px !important; gap: 2px; }
+    #stack-janne { left: calc(57px + var(--colw) / 2 - 47px) !important; }
+    #stack-simon { left: calc(61px + var(--colw) * 1.5 - 47px) !important; }
+    .stack .blk { width: 22px; height: 22px; cursor: pointer; }
+    .stack .blk svg { width: 15px; height: 15px; }
+    .stack .blk.more { width: 94px; }
+    .stack .blk.sel { background: var(--yel); color: #000; }
+    .blk-tip { position: absolute; z-index: 6; display: none; max-width: 180px; background: #f2f2f2; color: #000; font-family: 'Silkscreen', monospace; font-size: 9px; padding: 4px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 3px 3px 0 #555; }
+    .blk-tip.on { display: block; }
   </style>
 </head>
 <body>
@@ -843,7 +854,7 @@
         <span id="tor-mood-label" class="hide"></span>
         <div class="samen"><span id="score-total">0</span></div>
         <div class="wx wx-top"><span id="wx-icon" class="wx-icon"></span><b id="wx-temp"></b></div>
-        <div class="stack stk-top" id="stack-janne"></div><div class="stack stk-top" id="stack-simon"></div>
+        <div id="blk-tip" class="blk-tip"></div><div class="stack stk-top" id="stack-janne"></div><div class="stack stk-top" id="stack-simon"></div>
         <div id="tor-think" class="think"><i class="d1"></i><i class="d2"></i><div class="tk-in"></div></div>
         <div id="tor-bubble" class="bubble hide"></div>
         <div id="tor-pet" class="pet" onclick="petTor(event)">
@@ -1489,6 +1500,7 @@
       Object.keys(appState.doneLog).forEach(k => { if (k !== td) delete appState.doneLog[k]; });
       if (!item.done) {
         item.done = true; item.doneDate = td;
+        pendingLabel = item.title;
         awardPoint('todos');
         appState.doneLog[td] = (appState.doneLog[td] || 0) + 1;
         recordUndoAndNotify(`${item.title} AFGEVINKT`, `${formatUser()}: ${item.title} afgevinkt`, 'other', { title: 'Taak afgevinkt', priority: 'default' }, [], googleAfter(type, item, 'completeTask'));
@@ -1504,6 +1516,7 @@
     if (type === 'gifts') {
       if (!item.done) {
         item.done = true; item.doneAt = Date.now();
+        pendingLabel = 'CADEAU: ' + item.title;
         awardPoint('gifts');
         recordUndoAndNotify(`${item.title} AFGEVINKT (+1)`, null);
       } else {
@@ -1515,7 +1528,11 @@
       return;
     }
     appState[type] = appState[type].filter(t => t.id !== id);
-    awardPoint(type);
+    // boodschappen: per persoon maximaal 1 punt / 1 blokje per dag
+    const pre = activeUser + '|' + getTodayString() + '|';
+    const alGekocht = type === 'groceries' && Object.keys(appState.dayLog || {}).some(k => k.startsWith(pre) && String(appState.dayLog[k]).split('|')[0] === 'groceries');
+    pendingLabel = type === 'groceries' ? 'BOODSCHAPPEN' : type === 'house' ? 'KLUS: ' + item.title : item.title;
+    if (!alGekocht) awardPoint(type); else pendingLabel = '';
     if (type === 'todos') {
       appState.doneLog = appState.doneLog || {};
       const td = getTodayString();
@@ -1576,16 +1593,18 @@
 
   // Samen 100 punten = een bord noedels bij Tor en de punten beginnen opnieuw
   // Punten van vandaag per persoon (sleutel 'simon|2026-12-21'), 8 dagen bewaard
+  let pendingLabel = '';
   function dayLogAdd(who, cat) {
     appState.taskCount = appState.taskCount || {}; appState.taskCount[who] = (appState.taskCount[who] || 0) + 1;
     appState.dayLog = appState.dayLog || {};
-    appState.dayLog[who + '|' + getTodayString() + '|' + Date.now() + String(Math.floor(Math.random() * 100)).padStart(2, '0')] = cat;
+    appState.dayLog[who + '|' + getTodayString() + '|' + Date.now() + String(Math.floor(Math.random() * 100)).padStart(2, '0')] = cat + (pendingLabel ? '|' + String(pendingLabel).slice(0, 60) : '');
+    pendingLabel = '';
     const limit = dayKey(daysBack(8));
     Object.keys(appState.dayLog).forEach(x => { if (x.split('|')[1] < limit) delete appState.dayLog[x]; });
   }
   function dayLogRemove(who, cat) {
     const pre = who + '|' + getTodayString() + '|';
-    const keys = Object.keys(appState.dayLog || {}).filter(k => k.startsWith(pre) && (!cat || appState.dayLog[k] === cat)).sort();
+    const keys = Object.keys(appState.dayLog || {}).filter(k => k.startsWith(pre) && (!cat || String(appState.dayLog[k]).split('|')[0] === cat)).sort();
     if (keys.length) { delete appState.dayLog[keys[keys.length - 1]]; appState.taskCount = appState.taskCount || {}; appState.taskCount[who] = Math.max(0, (appState.taskCount[who] || 0) - 1); }
   }
   function dayAdd(n, cat) {
@@ -1664,6 +1683,7 @@
     snapshotBeforeChange();
     appState.dailyDone = true;
     const todayTask = weeklyTasks[new Date().getDay()].title;
+    pendingLabel = 'DAGTAAK: ' + todayTask;
     awardPoint('daily');
     recordUndoAndNotify(`${todayTask} KLAAR (+1)`, `${formatUser()}: ${todayTask} afgevinkt`, 'other', { title: 'Dagtaak', priority: 'default' });
     saveState();
@@ -1732,6 +1752,7 @@
 
   window.dishwasherTap = function(type) {
     snapshotBeforeChange();
+    pendingLabel = type === 'run' ? 'AFWASMACHINE AANGEZET' : 'AFWASMACHINE UITGEHAALD';
     awardPoint('dish');
     if (type === 'run') appState.lastDishRunAt = Date.now(); else appState.lastDishEmptyAt = Date.now();
     if (type === 'run') {
@@ -2210,7 +2231,7 @@
     appState.sport[sportWho] = appState.sport[sportWho] || {};
     const had = appState.sport[sportWho][k];
     if (v) appState.sport[sportWho][k] = v; else delete appState.sport[sportWho][k];
-    if (k === getTodayString()) { dayLogRemove(sportWho, 'sport'); if (v && v !== '-') dayLogAdd(sportWho, 'sport'); }
+    if (k === getTodayString()) { dayLogRemove(sportWho, 'sport'); if (v && v !== '-') { pendingLabel = 'SPORT: ' + v; dayLogAdd(sportWho, 'sport'); } }
     if (v && v !== '-' && v !== had) {
       const naam = sportWho === 'simon' ? 'Simon' : 'Janne';
       const dag = k === getTodayString() ? 'vandaag' : new Date(k + 'T12:00').toLocaleDateString('nl-BE', { weekday: 'long', day: 'numeric', month: 'numeric' });
@@ -2571,17 +2592,30 @@
     const d = Math.floor(h / 24); return d + (d === 1 ? ' DAG' : ' DAGEN') + ' GELEDEN';
   }
   const STACK_ICON = { todos: 'check', gifts: 'gift', groceries: 'cart', house: 'house', water: 'water', litter: 'litter', daily: 'star', wash: 'wash', dry: 'dry', fold: 'fold', dish: 'dish', sport: 'muscle', laundry: 'wash', cat: 'water' };
+  const BLK_NAME = { todos: 'TAAK', gifts: 'CADEAU', groceries: 'BOODSCHAPPEN', house: 'KLUS', water: 'WATER TOR', litter: 'KATTENBAK', daily: 'DAGTAAK', wash: 'WASMACHINE', dry: 'DROOGKAST', fold: 'PLOOIEN', dish: 'AFWAS', sport: 'SPORT' };
+  let tipT = null;
+  function blkTip(b) {
+    const tip = document.getElementById('blk-tip'); if (!tip) return;
+    tip.textContent = b.dataset.lab;
+    const zone = tip.parentElement.getBoundingClientRect(), r = b.getBoundingClientRect();
+    tip.style.left = Math.max(0, Math.min(r.left - zone.left - 40, zone.width - 180)) + 'px';
+    tip.style.top = Math.max(0, r.top - zone.top - 26) + 'px';
+    tip.classList.add('on');
+    document.querySelectorAll('.blk.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel');
+    clearTimeout(tipT); tipT = setTimeout(() => { tip.classList.remove('on'); b.classList.remove('sel'); }, 2800);
+  }
   function renderStacks() {
     const log = appState.dayLog || {}, td = getTodayString();
     ['janne', 'simon'].forEach(who => {
       const el = document.getElementById('stack-' + who); if (!el) return;
       const pre = who + '|' + td + '|';
-      const items = Object.keys(log).filter(k => k.startsWith(pre)).sort().map(k => STACK_ICON[log[k]] || 'check');
-      const key = items.join(',');
+      const items = Object.keys(log).filter(k => k.startsWith(pre)).sort().map(k => { const [c, ...l] = String(log[k]).split('|'); return { ic: STACK_ICON[c] || 'check', lab: l.join('|') || BLK_NAME[c] || c }; });
+      const key = items.map(x => x.ic + x.lab).join(',');
       if (el.dataset.key === key) return;
       el.dataset.key = key;
-      const max = 15, shown = items.slice(0, max);
-      el.innerHTML = shown.map(ic => `<i class="blk">${tkSVG(ic)}</i>`).join('') + (items.length > max ? `<i class="blk more">+${items.length - max}</i>` : '');
+      const max = 16, shown = items.slice(0, max);
+      el.innerHTML = shown.map(x => `<i class="blk" data-lab="${String(x.lab).replace(/["<>&]/g, ' ')}">${tkSVG(x.ic)}</i>`).join('') + (items.length > max ? `<i class="blk more">+${items.length - max}</i>` : '');
+      el.querySelectorAll('.blk[data-lab]').forEach(b => b.onclick = (e) => { e.stopPropagation(); blkTip(b); });
     });
   }
   window.resetTaskCount = function(who) {
