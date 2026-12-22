@@ -1499,7 +1499,7 @@
       const td = getTodayString();
       Object.keys(appState.doneLog).forEach(k => { if (k !== td) delete appState.doneLog[k]; });
       if (!item.done) {
-        item.done = true; item.doneDate = td;
+        item.done = true; item.doneDate = td; item.doneBy = activeUser;
         pendingLabel = item.title;
         awardPoint('todos');
         appState.doneLog[td] = (appState.doneLog[td] || 0) + 1;
@@ -1599,7 +1599,7 @@
     appState.dayLog = appState.dayLog || {};
     appState.dayLog[who + '|' + getTodayString() + '|' + Date.now() + String(Math.floor(Math.random() * 100)).padStart(2, '0')] = cat + (pendingLabel ? '|' + String(pendingLabel).slice(0, 60) : '');
     pendingLabel = '';
-    const limit = dayKey(daysBack(8));
+    const limit = dayKey(daysBack(90));
     Object.keys(appState.dayLog).forEach(x => { if (x.split('|')[1] < limit) delete appState.dayLog[x]; });
   }
   function dayLogRemove(who, cat) {
@@ -2619,8 +2619,23 @@
     });
     saveState();
   }
+  function fillTaskLabels() {
+    const log = appState.dayLog || {}, td = getTodayString();
+    const unl = Object.keys(log).filter(k => k.split('|')[1] === td && String(log[k]) === 'todos').sort();
+    if (!unl.length) return;
+    const used = new Set(Object.values(log).map(v => String(v)).filter(v => v.startsWith('todos|')).map(v => v.slice(6)));
+    const done = (appState.todos || []).filter(t => t.done && t.doneDate === td && !used.has(String(t.title)));
+    let changed = false;
+    unl.forEach(k => {
+      const who = k.split('|')[0];
+      const i = done.findIndex(t => !t.doneBy || t.doneBy === who);
+      if (i < 0) return;
+      log[k] = 'todos|' + String(done[i].title).slice(0, 60); done.splice(i, 1); changed = true;
+    });
+    if (changed) saveState();
+  }
   function renderStacks() {
-    if (remoteReady) fixGroceryDupes();
+    if (remoteReady) { fixGroceryDupes(); fillTaskLabels(); }
     const log = appState.dayLog || {}, td = getTodayString();
     ['janne', 'simon'].forEach(who => {
       const el = document.getElementById('stack-' + who); if (!el) return;
@@ -2635,9 +2650,9 @@
     });
   }
   window.resetTaskCount = function(who) {
-    if (!((appState.taskCount || {})[who])) return;
     snapshotBeforeChange();
-    appState.taskCount[who] = 0;
+    appState.countReset = appState.countReset || {};
+    appState.countReset[who] = Date.now();
     recordUndoAndNotify('TELLER ' + who.toUpperCase() + ' OP 0', null);
     saveState();
   };
@@ -2653,7 +2668,9 @@
   function renderTaskCount() {
     ['janne', 'simon'].forEach(who => {
       const el = document.getElementById('tc-' + who); if (!el) return;
-      const n = (appState.taskCount || {})[who] || 0, key = String(n);
+      const since = (appState.countReset || {})[who] || 0;
+      const n = Object.keys(appState.dayLog || {}).filter(k => { const p = k.split('|'); return p[0] === who && parseInt(String(p[2] || '').slice(0, 13), 10) > since; }).length;
+      const key = String(n);
       if (el.dataset.n === key) return;
       el.dataset.n = key;
       el.querySelector('.tc-n').textContent = Math.floor(n / 3);
