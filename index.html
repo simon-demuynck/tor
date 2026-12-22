@@ -2604,7 +2604,23 @@
     document.querySelectorAll('.blk.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel');
     clearTimeout(tipT); tipT = setTimeout(() => { tip.classList.remove('on'); b.classList.remove('sel'); }, 2800);
   }
+  function fixGroceryDupes() {
+    const log = appState.dayLog || {}, seen = {}, extra = [];
+    Object.keys(log).sort().forEach(k => {
+      if (String(log[k]).split('|')[0] !== 'groceries') return;
+      const [who, day] = k.split('|'), id = who + '|' + day;
+      if (seen[id]) extra.push([k, who]); else seen[id] = true;
+    });
+    if (!extra.length) return;
+    extra.forEach(([k, who]) => {
+      delete log[k];
+      appState.taskCount = appState.taskCount || {};
+      appState.taskCount[who] = Math.max(0, (appState.taskCount[who] || 0) - 1);
+    });
+    saveState();
+  }
   function renderStacks() {
+    if (remoteReady) fixGroceryDupes();
     const log = appState.dayLog || {}, td = getTodayString();
     ['janne', 'simon'].forEach(who => {
       const el = document.getElementById('stack-' + who); if (!el) return;
