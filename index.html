@@ -974,7 +974,14 @@
     for (const { topic, name } of recipients) {
       if (!topic || topic.includes("verander-dit")) continue;
       try {
-        await ntfyPost(topic, message, { title, priority, tags: opts.tags, delay: opts.delay });
+        let viaGoogle = false;
+        if (AGENDA_URL && !opts.delay) {
+          try {
+            const g = await gasCall({ action: 'melding', wie: name.toLowerCase(), title, msg: message, prio: priority, tags: opts.tags || '' });
+            viaGoogle = !!(g && g.ok);
+          } catch (e) { viaGoogle = false; }
+        }
+        if (!viaGoogle) await ntfyPost(topic, message, { title, priority, tags: opts.tags, delay: opts.delay });
       } catch (e) {
         console.error("Notificatie fout:", e);
       }
@@ -991,7 +998,9 @@
     if (o.tags) q.set('tags', o.tags);
     if (o.delay) q.set('delay', o.delay);
     const url = `https://ntfy.sh/${encodeURIComponent(topic)}/publish?${q.toString()}`;
-    return fetch(url, { mode: 'no-cors', cache: 'no-store' }).catch(() => {
+    window._ntfyLast = 'bezig';
+    return fetch(url, { mode: 'no-cors', cache: 'reload' }).then(r => { window._ntfyLast = 'ok (' + r.type + ')'; }).catch((e) => {
+      window._ntfyLast = 'fetch geweigerd: ' + (e && e.message || e) + ' -> via afbeelding';
       // reserve: als fetch geweigerd wordt, laden als 'afbeelding' (werkt in elke browser)
       new Image().src = url;
     });
@@ -1910,7 +1919,7 @@
   // --- GOOGLE TASKS (lijst 'gemeenschappelijk') via hetzelfde Apps Script ---
   async function gasCall(params) {
     const url = AGENDA_URL + (AGENDA_URL.includes('?') ? '&' : '?') + new URLSearchParams(params).toString();
-    const res = await fetch(url);
+    const res = await fetch(url, params.action === 'melding' ? { keepalive: true } : undefined);
     return await res.json();
   }
 
@@ -2595,8 +2604,14 @@
     for (const naam of ['Simon', 'Janne']) {
       if (!kan[naam]) { lijnen.push(naam.toUpperCase() + ': GEEN KANAAL INGEVULD'); continue; }
       try {
-        await ntfyPost(kan[naam], 'Test vanuit de app (telefoon van ' + wie + ')', { title: 'TOR test', priority: 'default' });
-        lijnen.push(naam.toUpperCase() + ' (' + kan[naam] + '): VERSTUURD');
+        const uur = new Date().toLocaleTimeString('nl-BE');
+        let g = null;
+        try { g = await gasCall({ action: 'melding', wie: naam.toLowerCase(), title: 'TOR test', msg: 'Test via Google (telefoon van ' + wie + ', ' + uur + ')', prio: 'default', tags: '' }); } catch (e) { g = { ok: false, fout: (e && e.message) || 'geen antwoord' }; }
+        if (g && g.ok) lijnen.push(naam.toUpperCase() + ': VERSTUURD VIA GOOGLE');
+        else {
+          await ntfyPost(kan[naam], 'Test rechtstreeks (telefoon van ' + wie + ', ' + uur + ')', { title: 'TOR test', priority: 'default' });
+          lijnen.push(naam.toUpperCase() + ': GOOGLE NIET KLAAR (' + ((g && g.fout) || '?') + ') -> RECHTSTREEKS: ' + window._ntfyLast);
+        }
       } catch (e) { lijnen.push(naam.toUpperCase() + ': GEBLOKKEERD (' + (e && e.message || e) + ')'); }
     }
     lijnen.push(wie === '?' ? 'LET OP: KIES BIJ "DEZE TELEFOON IS VAN" WIE JE BENT' : '');
