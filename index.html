@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#000000">
-  <meta name="tor-version" content="2026-12-23-1225">
+  <meta name="tor-version" content="2026-12-23-1235">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>TOR</title>
@@ -3356,7 +3356,12 @@
         if (m && mine && m[1] !== mine) {
           const a = document.activeElement;
           const typing = a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA');
-          if (!typing) { setTimeout(() => location.reload(), 1500); return; }   // even tijd om op te slaan
+          let tried = ''; try { tried = sessionStorage.getItem('torUpd') || ''; } catch (e) {}
+          if (!typing && tried !== m[1]) {   // nooit 2x na elkaar voor dezelfde versie (geen herlaad-lus)
+            try { sessionStorage.setItem('torUpd', m[1]); } catch (e) {}
+            setTimeout(() => location.replace(location.pathname + '?v=' + encodeURIComponent(m[1])), 1500);   // nieuwe url = niet uit de cache
+            return;
+          }
         }
       }
     } catch (e) {}
