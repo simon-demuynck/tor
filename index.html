@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#000000">
-  <meta name="tor-version" content="2026-12-23-1235">
+  <meta name="tor-version" content="2026-12-23-1405">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>TOR</title>
@@ -1135,6 +1135,10 @@
     /* volgorde: Janne | Tor | Simon */
     #stack-simon { left: calc(var(--tw) * 2 + (var(--tw) - 130px) / 2) !important; }
     .main7 > .catzone2 .pet { left: calc(var(--tw) + (var(--tw) - 96px) / 2) !important; }
+    /* taken: 2 kolommen, groter lettertype */
+    .rcol .task-list { grid-template-columns: repeat(2, minmax(0,1fr)) !important; column-gap: 10px !important; }
+    .tx .rcol .task-item, .tx .rcol .daily { font-size: 10px !important; min-height: 21px !important; gap: 5px !important; }
+    .tx .rcol .task-item .checkbox, .tx .rcol .daily .checkbox { width: 12px !important; height: 12px !important; min-width: 12px; }
   </style>
 </head>
 <body>
