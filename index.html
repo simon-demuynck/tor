@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#000000">
+  <meta name="tor-version" content="2026-12-23-1225">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>TOR</title>
@@ -3338,6 +3339,34 @@
   setInterval(checkSunnyWeather, WEATHER_POLL_MS);
   setInterval(loadAgenda, AGENDA_POLL_MS);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) loadAgenda(); });
+</script>
+<script>
+// ---- automatisch updaten: kijkt of er een nieuwe versie op GitHub staat en herlaadt dan ----
+(function() {
+  const mine = (document.querySelector('meta[name="tor-version"]') || {}).content || '';
+  let busy = false;
+  async function check() {
+    if (busy || document.visibilityState !== 'visible' || !navigator.onLine) return;
+    busy = true;
+    try {
+      const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
+      if (r.ok) {
+        const t = await r.text();
+        const m = t.match(/name="tor-version" content="([^"]+)"/);
+        if (m && mine && m[1] !== mine) {
+          const a = document.activeElement;
+          const typing = a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA');
+          if (!typing) { setTimeout(() => location.reload(), 1500); return; }   // even tijd om op te slaan
+        }
+      }
+    } catch (e) {}
+    busy = false;
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(check, 1500); });
+  window.addEventListener('online', check);
+  setInterval(check, 10 * 60 * 1000);
+  setTimeout(check, 8000);
+})();
 </script>
 </body>
 </html>
