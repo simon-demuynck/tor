@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#000000">
-  <meta name="tor-version" content="2026-12-23-1405">
+  <meta name="tor-version" content="2026-12-27-1540">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>TOR</title>
@@ -1139,6 +1139,198 @@
     .rcol .task-list { grid-template-columns: repeat(2, minmax(0,1fr)) !important; column-gap: 10px !important; }
     .tx .rcol .task-item, .tx .rcol .daily { font-size: 10px !important; min-height: 21px !important; gap: 5px !important; }
     .tx .rcol .task-item .checkbox, .tx .rcol .daily .checkbox { width: 12px !important; height: 12px !important; min-width: 12px; }
+    /* ===== Ventoux-schema Simon ===== */
+    .sw-fit { cursor: pointer; border: 1px solid #f2f2f2; box-shadow: 2px 2px 0 #f2f2f2; height: 22px !important; }
+    #vt { position: fixed; inset: 0; z-index: 3000; background: #000; color: #f2f2f2; display: none; flex-direction: column; font-family: 'Silkscreen', monospace; }
+    #vt.open { display: flex; }
+    #vt .vt-top { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 6px; border-bottom: 2px solid #f2f2f2; }
+    #vt .vt-top b { font-weight: 400; font-size: 12px; letter-spacing: 1px; }
+    #vt .vt-top b small { font-family: Roboto, Arial, sans-serif; font-size: 9px; color: #8a8a8a; letter-spacing: 0; margin-left: 6px; }
+    #vt .vt-x { background: #000; color: #f2f2f2; border: 2px solid #f2f2f2; box-shadow: 2px 2px 0 #f2f2f2; font-family: inherit; font-size: 11px; width: 28px; height: 24px; }
+    #vt .vt-wrap { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; }
+    #vt table { border-collapse: collapse; }
+    #vt th, #vt td { padding: 0; }
+    #vt .vn { position: sticky; left: 0; z-index: 3; background: #000; border-right: 2px solid #f2f2f2; min-width: 96px; max-width: 96px; padding: 0 4px; text-align: left; font-size: 6.5px; letter-spacing: .2px; white-space: nowrap; overflow: hidden; height: 17px; font-weight: 400; }
+    #vt .vn em { font-style: normal; color: #777; }
+    #vt thead th { position: sticky; top: 0; z-index: 2; background: #000; font-weight: 400; }
+    #vt thead tr:nth-child(2) th { top: 15px; }
+    #vt thead .vn { z-index: 4; }
+    #vt .wh { font-size: 7px; height: 15px; min-width: 19px; max-width: 19px; color: #aaa; border-left: 1px solid #222; }
+    #vt .ph { font-family: Roboto, Arial, sans-serif; font-size: 6.5px; height: 12px; color: #777; border-left: 1px solid #222; border-bottom: 2px solid #f2f2f2; }
+    #vt .now { background: #f2f2f2 !important; color: #000 !important; }
+    #vt tr.sec td { font-size: 7px; letter-spacing: 2px; color: #8a8a8a; height: 15px; padding-left: 4px; border-top: 2px solid #f2f2f2; }
+    #vt td.c { min-width: 19px; max-width: 19px; height: 17px; border-left: 1px solid #222; border-bottom: 1px solid #222; text-align: center; vertical-align: middle; cursor: pointer; }
+    #vt td.c i { display: block; margin: 0 auto; width: 13px; height: 13px; box-sizing: border-box; font-style: normal; font-family: Roboto, Arial, sans-serif; font-size: 7px; line-height: 13px; letter-spacing: -.4px; overflow: hidden; }
+    #vt td.c.pl i { border: 1px solid #666; }
+    #vt td.c.na i { width: 3px; height: 3px; background: #2a2a2a; }
+    #vt td.c.done i { background: var(--vt-done); border-color: var(--vt-done); color: #000; }
+    #vt td.c.miss i { border-color: #8a2a2a; }
+    #vt td.k i { width: 17px; border: 1px solid #333; color: #bbb; }
+    #vt td.k.pl i { border-color: #666; }
+    #vt td.k.log i { color: #f2f2f2; border-color: #999; }
+    #vt td.k.up i { background: #f2f2f2; color: #000; border-color: #f2f2f2; font-weight: 700; }
+    #vt td.c.cur { background: #1a1a1a; }
+    #vt tr.pct td.c { font-family: Roboto, Arial, sans-serif; font-size: 7px; color: #8a8a8a; cursor: default; }
+    #vt tr.pct td.c.full { color: var(--vt-done); }
+    #vt .vt-info { font-family: Roboto, Arial, sans-serif; font-size: 11px; line-height: 1.35; padding: 7px 10px 9px; border-top: 2px solid #f2f2f2; min-height: 44px; color: #ddd; }
+    #vt .vt-info b { font-family: 'Silkscreen', monospace; font-weight: 400; font-size: 9px; color: #f2f2f2; display: block; margin-bottom: 2px; }
+    #vt-pop { position: fixed; inset: 0; z-index: 3100; background: rgba(0,0,0,.7); display: none; align-items: center; justify-content: center; }
+    #vt-pop.open { display: flex; }
+    #vt-pop .box { background: #000; border: 2px solid #f2f2f2; box-shadow: 4px 4px 0 #f2f2f2; width: 280px; padding: 12px; font-family: 'Silkscreen', monospace; color: #f2f2f2; }
+    #vt-pop .t { font-size: 11px; letter-spacing: 1px; }
+    #vt-pop .g { font-family: Roboto, Arial, sans-serif; font-size: 11px; color: #8a8a8a; margin: 3px 0 10px; }
+    #vt-pop .row { display: flex; align-items: center; gap: 6px; margin: 5px 0; font-size: 9px; color: #8a8a8a; }
+    #vt-pop .row span { width: 34px; }
+    #vt-pop input { width: 64px; height: 30px; background: #111; border: 1px solid #555; color: #f2f2f2; font-size: 15px; text-align: center; font-family: Roboto, Arial, sans-serif; border-radius: 0; }
+    #vt-pop input:focus { outline: none; border-color: var(--yel); }
+    #vt-pop .row u { text-decoration: none; }
+    #vt-pop .prev { font-family: Roboto, Arial, sans-serif; font-size: 10px; color: #8a8a8a; margin-top: 8px; }
+    #vt-pop .btns { display: flex; gap: 8px; margin-top: 12px; }
+    #vt-pop .btns button { flex: 1; height: 34px; background: #000; color: #f2f2f2; border: 2px solid #f2f2f2; box-shadow: 2px 2px 0 #f2f2f2; font-family: 'Silkscreen', monospace; font-size: 10px; }
+    #vt-pop .btns button.ok { background: #f2f2f2; color: #000; }
+    :root { --vt-done: #3ddc84; }
+    /* ===== Ventoux dagschema ===== */
+    #vt .vt-tabs { display: flex; gap: 6px; margin-left: auto; margin-right: 10px; }
+    #vt .vt-tabs button { background: #000; color: #8a8a8a; border: 1px solid #555; font-family: 'Silkscreen', monospace; font-size: 8px; height: 22px; padding: 0 7px; }
+    #vt .vt-tabs button.on { background: #f2f2f2; color: #000; border-color: #f2f2f2; }
+    #vt-dag { padding: 2px 8px 30px; }
+    .vd-wk { font-size: 7px; letter-spacing: 1px; color: #8a8a8a; margin: 9px 0 3px; display: flex; justify-content: space-between; border-bottom: 1px solid #333; padding-bottom: 2px; }
+    .vd-wk.now { color: #f2f2f2; }
+    .vd-row { display: flex; align-items: center; gap: 6px; height: 11px; cursor: pointer; }
+    .vd-row .lb { width: 46px; font-size: 6.5px; color: #8a8a8a; flex: none; white-space: nowrap; }
+    .vd-row .vdb { flex: 1; display: flex; gap: 1px; height: 6px; background: none !important; }
+    .vd-row .vdb i { flex: 1; display: block; height: 6px; background: #262626; font-style: normal; }
+    .vd-row .vdb i.good { background: var(--vt-done); }
+    .vd-row .vdb i.ok { background: #8a8a8a; }
+    .vd-row .vdb i.miss { background: #4a1a1a; }
+    .vd-row .vdb i.tr { flex: 2.2; }
+    .vd-row .pc { width: 22px; font-family: Roboto, Arial, sans-serif; font-size: 7px; color: #777; text-align: right; flex: none; }
+    .vd-row.today .lb { color: #000; background: #f2f2f2; padding: 0 2px; }
+    .vd-day { border: 2px solid #f2f2f2; box-shadow: 3px 3px 0 #f2f2f2; margin: 5px 0 8px; }
+    .vd-day .hd { display: flex; justify-content: space-between; align-items: center; padding: 5px 7px; font-size: 9px; letter-spacing: 1px; border-bottom: 1px solid #444; cursor: pointer; }
+    .vd-day .hd small { font-family: Roboto, Arial, sans-serif; font-size: 9px; color: #8a8a8a; letter-spacing: 0; }
+    .vd-it { display: flex; align-items: flex-start; gap: 6px; padding: 4px 7px; border-bottom: 1px solid #1c1c1c; font-family: Roboto, Arial, sans-serif; font-size: 11px; line-height: 1.3; color: #ddd; }
+    .vd-it .tm { width: 66px; flex: none; color: #8a8a8a; font-size: 10px; padding-top: 1px; }
+    .vd-it .tx { flex: 1; }
+    .vd-it .tx .pl { display: block; color: #f2f2f2; font-size: 10px; margin-top: 2px; padding-left: 6px; border-left: 2px solid var(--vt-done); }
+    .vd-it .tx .sets { display: inline-block; margin-top: 4px; font-family: 'Silkscreen', monospace; font-size: 8px; border: 1px solid #f2f2f2; padding: 2px 6px; cursor: pointer; }
+    .vd-it .ck { width: 18px; height: 18px; flex: none; border: 2px solid #f2f2f2; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #000; font-size: 12px; font-weight: 700; }
+    .vd-it.good .ck { background: var(--vt-done); border-color: var(--vt-done); }
+    .vd-it.ok .ck { background: #8a8a8a; border-color: #8a8a8a; }
+    .vd-it.good .tx, .vd-it.ok .tx { color: #777; }
+    .vd-it.tr .tx { color: #f2f2f2; font-weight: 500; }
+    .vd-it.na { opacity: .35; }
+    .vd-it.na .ck { visibility: hidden; }
+    .vd-leg { font-family: Roboto, Arial, sans-serif; font-size: 9px; color: #777; margin: 8px 0 2px; }
+    .vd-leg i { display: inline-block; width: 10px; height: 6px; margin: 0 3px 0 8px; vertical-align: middle; }
+    #vt-pop .box.big { width: 330px; max-height: 84vh; overflow-y: auto; }
+    #vt-pop .ex { border-top: 1px solid #333; padding: 7px 0 4px; }
+    #vt-pop .ex .n { font-size: 9px; letter-spacing: .5px; }
+    #vt-pop .ex .n.up::after { content: ' ▲'; color: var(--vt-done); }
+    #vt-pop .ex .g { margin: 1px 0 4px; font-size: 10px; }
+    #vt-pop .ex .sl { display: flex; gap: 5px; }
+    #vt-pop .ex .sl div { display: flex; flex-direction: column; gap: 2px; }
+    #vt-pop .ex input { width: 34px; height: 24px; font-size: 12px; }
+    #vt-pop .ex .sl.bw input.vk { display: none; }
+    /* ===== Ventoux: vandaag links, weken als kolommen rechts ===== */
+    #vt-dag { padding: 4px 6px 4px; overflow: hidden !important; display: flex; flex-direction: column; }
+    .vw { flex: 1; display: flex; gap: 6px; min-height: 0; }
+    .vw-l { width: 168px; flex: none; overflow-y: auto; border: 2px solid #f2f2f2; box-shadow: 3px 3px 0 #f2f2f2; margin-right: 3px; }
+    .vw-hd { font-size: 9px; letter-spacing: 1px; padding: 5px 6px 4px; border-bottom: 1px solid #444; position: sticky; top: 0; background: #000; z-index: 1; }
+    .vw-hd small { display: block; font-family: Roboto, Arial, sans-serif; font-size: 8px; color: #8a8a8a; letter-spacing: 0; margin-top: 1px; }
+    .vw-it { display: flex; gap: 5px; padding: 3px 5px; border-bottom: 1px solid #1c1c1c; font-family: Roboto, Arial, sans-serif; font-size: 9px; line-height: 1.25; color: #ddd; cursor: pointer; }
+    .vw-it .tx b { font-weight: 500; color: #8a8a8a; }
+    .vw-it .ck { width: 12px; height: 12px; flex: none; border: 1.5px solid #f2f2f2; display: flex; align-items: center; justify-content: center; color: #000; font-size: 9px; font-weight: 700; margin-top: 1px; }
+    .vw-it.good .ck { background: var(--vt-done); border-color: var(--vt-done); }
+    .vw-it.ok .ck { background: #8a8a8a; border-color: #8a8a8a; }
+    .vw-it.good .tx, .vw-it.ok .tx { color: #666; }
+    .vw-it.tr .tx { color: #f2f2f2; }
+    .vw-it.na { opacity: .35; }
+    .vw-it .pl { display: block; margin-top: 2px; padding-left: 4px; border-left: 2px solid var(--vt-done); color: #f2f2f2; font-size: 8.5px; }
+    .vw-it .pl.na { border-color: #555; color: #777; }
+    .vw-it .sets { display: inline-block; margin-top: 3px; font-family: 'Silkscreen', monospace; font-size: 7px; border: 1px solid #f2f2f2; padding: 1px 4px; }
+    .vw-grid { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .vw-wk { display: flex; align-items: flex-end; height: 11px; margin-bottom: 2px; }
+    .vw-dl { width: 13px; flex: none; font-size: 5.5px; color: #8a8a8a; }
+    .vw-wn { flex: 1; text-align: center; font-family: Roboto, Arial, sans-serif; font-size: 6px; color: #777; }
+    .vw-wn.now { background: #f2f2f2; color: #000; }
+    .vw-day { flex: var(--n, 1); display: flex; margin-bottom: 4px; }
+    .vw-day .vw-dl { padding-top: 1px; }
+    .vw-day.today .vw-dl { color: #000; background: #f2f2f2; text-align: center; }
+    .vw-cols { flex: 1; display: flex; gap: 1px; }
+    .vw-col { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+    .vw-col.now { outline: 1px solid #f2f2f2; outline-offset: 0; }
+    .vw-col i { flex: 1; display: block; background: #262626; min-height: 2px; }
+    .vw-col i.tr { flex: 1.8; }
+    .vw-col i.good { background: var(--vt-done); }
+    .vw-col i.ok { background: #8a8a8a; }
+    .vw-col i.miss { background: #5a1c1c; }
+    .vw-col i.na { background: #111; }
+    .vw-col i.out { background: transparent; }
+    .vw-day.today .vw-col.now i:not(.good):not(.ok):not(.na) { background: #444; }
+    .vw-back { float: right; font-size: 7px; border: 1px solid #f2f2f2; padding: 1px 4px; cursor: pointer; letter-spacing: 0; }
+    .vw-pc { height: 6px !important; margin-bottom: 3px !important; }
+    .vw-p { flex: 1; height: 6px; margin: 0 .5px; background: #151515; }
+    .vw-col { cursor: pointer; }
+    .vw-col.sel { outline: 2px solid var(--yel) !important; outline-offset: 0; z-index: 1; }
+    /* ===== Ventoux: één tabel, taken naast de blokjes ===== */
+    #vt-dag { padding: 2px 4px 10px !important; overflow-y: auto !important; overflow-x: hidden !important; display: block !important; }
+    table.vr { border-collapse: separate; border-spacing: 2px 0; width: 100%; table-layout: fixed; }
+    table.vr th, table.vr td { padding: 0; }
+    .vr-l { width: 172px; text-align: left; vertical-align: top; }
+    .vr-w { font-family: Roboto, Arial, sans-serif; font-size: 6.5px; color: #777; font-weight: 400; height: 11px; }
+    #vt .vr-w.cw { background: #f2f2f2; color: #000; }
+    .vr-s { font-size: 6px; color: #777; font-weight: 400; letter-spacing: 1px; }
+    .vr-pc i { display: block; height: 6px; background: #151515; margin-bottom: 3px; }
+    tr.vr-dh td { border-top: 2px solid #f2f2f2; cursor: pointer; }
+    tr.vr-dh .vr-l { font-size: 8px; letter-spacing: 1px; padding: 4px 2px 3px; white-space: nowrap; overflow: hidden; }
+    tr.vr-dh .vr-l small { font-family: Roboto, Arial, sans-serif; font-size: 8px; color: #777; letter-spacing: 0; }
+    tr.vr-dh.today .vr-l { color: var(--vt-done); }
+    tr.vr-dh .ar { display: inline-block; width: 8px; color: #8a8a8a; }
+    .vr-c.mini { height: 18px; vertical-align: middle; padding: 2px 0 !important; }
+    .vr-c.mini { display: table-cell; }
+    .vr-c.mini b { display: block; height: calc(14px / 18); min-height: 1px; background: #262626; }
+    .vr-c.mini b.good { background: var(--vt-done); }
+    .vr-c.mini b.ok { background: #8a8a8a; }
+    .vr-c.mini b.miss { background: #5a1c1c; }
+    .vr-c.cw { box-shadow: inset 1px 0 0 #888, inset -1px 0 0 #888; }
+    .vr-c.cell.cw i, .vr-c.mini.cw b { margin: 0 1px; }
+    tr.vr-it td { border-bottom: 1px solid #141414; }
+    tr.vr-it .vr-l { display: flex; gap: 5px; padding: 3px 3px 3px 2px; font-family: Roboto, Arial, sans-serif; font-size: 9px; line-height: 1.25; color: #ddd; cursor: pointer; }
+    tr.vr-it .vr-l em { font-style: normal; color: #8a8a8a; }
+    tr.vr-it .ck { width: 12px; height: 12px; flex: none; border: 1.5px solid #f2f2f2; display: flex; align-items: center; justify-content: center; color: #000; font-size: 9px; font-weight: 700; margin-top: 1px; }
+    tr.vr-it.good .ck { background: var(--vt-done); border-color: var(--vt-done); }
+    tr.vr-it.ok .ck { background: #8a8a8a; border-color: #8a8a8a; }
+    tr.vr-it.good .tx, tr.vr-it.ok .tx { color: #666; }
+    tr.vr-it.tr .tx { color: #f2f2f2; }
+    tr.vr-it.na .vr-l { opacity: .35; }
+    tr.vr-it .pl { display: block; margin-top: 2px; padding-left: 4px; border-left: 2px solid var(--vt-done); color: #f2f2f2; font-size: 8.5px; }
+    tr.vr-it .pl.na { border-color: #555; color: #777; }
+    tr.vr-it .sets { display: inline-block; margin-top: 3px; font-family: 'Silkscreen', monospace; font-size: 7px; border: 1px solid #f2f2f2; padding: 1px 4px; }
+    .vr-c.cell { vertical-align: middle; cursor: pointer; }
+    .vr-c.cell i { display: block; height: 9px; background: #262626; }
+    .vr-c.cell.good i { background: var(--vt-done); }
+    .vr-c.cell.ok i { background: #8a8a8a; }
+    .vr-c.cell.miss i { background: #5a1c1c; }
+    .vr-c.cell.na i { background: #0e0e0e; }
+    .vr-c.cell.na { cursor: default; }
+    /* ===== Ventoux: elke taak en elke set één lijntje ===== */
+    tr.vr-it .vr-l { display: flex !important; align-items: center; gap: 4px; height: 15px; padding: 0 2px !important; white-space: nowrap; overflow: hidden; font-size: 9px !important; }
+    tr.vr-it .vr-l em { width: 30px; flex: none; font-size: 8.5px; }
+    tr.vr-it .vr-l .tx { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: clip; }
+    tr.vr-it .ck { width: 10px !important; height: 10px !important; font-size: 8px !important; margin: 0 !important; border-width: 1px !important; }
+    tr.vr-it.kh .vr-l { border-top: 1px solid #444; font-weight: 700; }
+    tr.vr-it.set .vr-l { padding-left: 10px !important; }
+    tr.vr-it.set .tx { color: #bbb; font-size: 8px; letter-spacing: .2px; }
+    tr.vr-it .in { display: flex; gap: 2px; flex: none; }
+    tr.vr-it .in input { width: 22px; height: 12px; padding: 0; background: #111; border: 1px solid #444; color: #f2f2f2; font-size: 8.5px; text-align: center; border-radius: 0; font-family: Roboto, Arial, sans-serif; }
+    tr.vr-it .in input.kg { width: 26px; }
+    tr.vr-it .in input:focus { outline: none; border-color: var(--yel); }
+    .vr-c.cell i { height: 9px !important; }
+    tr.vr-it td { border-bottom: 0 !important; }
+    tr.vr-it .kz { display: flex; gap: 2px; flex: none; }
+    tr.vr-it .kz b { font-family: 'Silkscreen', monospace; font-weight: 400; font-size: 6.5px; border: 1px solid #666; color: #8a8a8a; padding: 1px 3px; }
+    tr.vr-it .kz b.on { background: #f2f2f2; color: #000; border-color: #f2f2f2; }
   </style>
 </head>
 <body>
@@ -1282,6 +1474,7 @@
     <label>NTFY-KANAAL SIMON<input id="set-simon" class="setup-input" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <label>NTFY-KANAAL JANNE<input id="set-janne" class="setup-input" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <label>AGENDA-LINK (/exec)<input id="set-agenda" class="setup-input" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <div id="key-state" style="font-size:10px;color:#777;margin:4px 0 8px;"></div>
     <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="set-sound" style="width:18px;height:18px"> 8-BIT GELUIDJES VAN TOR</label>
     <div class="setup-btn" onclick="saveSetup()">OPSLAAN</div>
     <div class="setup-btn" onclick="testNtfy()">TEST MELDING NAAR ALLEBEI</div>
@@ -1331,6 +1524,41 @@
   };
   // =============================================
 
+  // ---- geheime sleutel: titel van de afspraak op 1/1/2040 in de gedeelde agenda (via het script) ----
+  function keyHash(k) {   // 128 bit, als 32 hex-tekens
+    let h1 = 1779033703, h2 = 3144134277, h3 = 1013904242, h4 = 2773480762;
+    for (let i = 0, c; i < k.length; i++) {
+      c = k.charCodeAt(i);
+      h1 = h2 ^ Math.imul(h1 ^ c, 597399067); h2 = h3 ^ Math.imul(h2 ^ c, 2869860233);
+      h3 = h4 ^ Math.imul(h3 ^ c, 951274213); h4 = h1 ^ Math.imul(h4 ^ c, 2716044179);
+    }
+    h1 = Math.imul(h3 ^ (h1 >>> 18), 597399067); h2 = Math.imul(h4 ^ (h2 >>> 22), 2869860233);
+    h3 = Math.imul(h1 ^ (h3 >>> 17), 951274213); h4 = Math.imul(h2 ^ (h4 >>> 19), 2716044179);
+    h1 ^= (h2 ^ h3 ^ h4); h2 ^= h1; h3 ^= h1; h4 ^= h1;
+    return [h1, h2, h3, h4].map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+  const docIdFor = (k) => k ? 't-' + keyHash(k) : 'gedeelde-status';
+  let TOR_KEY = '';
+  try { TOR_KEY = localStorage.getItem('torKey') || ''; } catch (e) {}
+  if (!TOR_KEY) {   // eerste keer: sleutel ophalen bij het script
+    try {
+      const u = localStorage.getItem('torAgendaUrl');
+      if (u) {
+        const ctl = new AbortController(); const tmo = setTimeout(() => ctl.abort(), 12000);
+        const r = await fetch(u, { signal: ctl.signal }); clearTimeout(tmo);
+        const d = await r.json();
+        if (d && typeof d.key === 'string' && d.key.trim().length >= 8) {
+          TOR_KEY = d.key.trim(); localStorage.setItem('torKey', TOR_KEY);
+          if (!localStorage.getItem('torMigrateFrom')) localStorage.setItem('torMigrateFrom', 'gedeelde-status');
+        }
+      }
+    } catch (e) {}
+  }
+  const DOC_ID = docIdFor(TOR_KEY);
+  let MIGRATE_FROM = null;
+  try { MIGRATE_FROM = localStorage.getItem('torMigrateFrom'); if (MIGRATE_FROM === DOC_ID) MIGRATE_FROM = null; } catch (e) {}
+  let getDocFn = null, docFn = null;
+
   let db = null;
   let docRef = null;
   let setDoc = null;
@@ -1344,7 +1572,8 @@
       ]);
       const app = initializeApp(firebaseConfig);
       db = fs.getFirestore(app);
-      docRef = fs.doc(db, "huishouden", "gedeelde-status");
+      docRef = fs.doc(db, "huishouden", DOC_ID);
+      getDocFn = fs.getDoc; docFn = fs.doc;
       setDoc = fs.setDoc;
       onSnapshot = fs.onSnapshot;
       runTransaction = fs.runTransaction;
@@ -1672,9 +1901,21 @@
         if (first) { checkResets(); migrateGifts(); }
         if (!same(appState, { ...STATE_DEFAULTS, ...server })) pushToServer();
       } else {
-        remoteReady = true;
-        pushToServer();
+        // nieuwe (geheime) plek nog leeg: gegevens van de vorige plek meenemen
+        (async () => {
+          if (MIGRATE_FROM && getDocFn) {
+            try {
+              const o = await getDocFn(docFn(db, 'huishouden', MIGRATE_FROM));
+              if (o.exists()) appState = { ...STATE_DEFAULTS, ...o.data() };
+            } catch (e) { /* oude plek al afgeschermd: lokale kopie gebruiken */ }
+          }
+          baseState = null;
+          remoteReady = true;
+          pushToServer();
+          renderAll();
+        })();
       }
+      if (snapshot.exists() && MIGRATE_FROM) { try { localStorage.removeItem('torMigrateFrom'); } catch (e) {} MIGRATE_FROM = null; }
       setSyncState(snapshot.metadata && snapshot.metadata.fromCache ? 'OFFLINE' : 'SYNC OK', !!(snapshot.metadata && snapshot.metadata.fromCache));
     }, (err) => {
       console.error('Firebase sync fout:', err);
@@ -2425,7 +2666,7 @@
     ['janne', 'simon'].forEach(w => {
       const row = document.getElementById('sw-' + w); if (!row) return;
       const m = String(PG_HEAD[w] || '').match(/src="([^"]+)"/);
-      let r = `<div class="sw-av">${w === 'janne' ? 'J' : 'S'}</div>`;
+      let r = w === 'simon' ? `<div class="sw-av sw-fit" onclick="openFitness(event)">S</div>` : `<div class="sw-av">J</div>`;
       for (let i = 0; i < 7; i++) {
         const d = new Date(wkMon); d.setDate(wkMon.getDate() + i);
         const k = dayKey(d), v = (sport[w] || {})[k] || '', diff = Math.round((d - t0) / 86400000);
@@ -2498,6 +2739,12 @@
       localStorage.setItem('torAgendaJS', JSON.stringify(js));
       renderJS(js);
       reconcileGoogleTasks(data.tasks);
+      if (data && Array.isArray(data.dagschema)) { try { localStorage.setItem('torDagschema', JSON.stringify(data.dagschema)); } catch (e) {} }
+      // sleutel veranderd in de agenda? -> naar de nieuwe plek verhuizen (gegevens gaan mee)
+      if (data && typeof data.key === 'string' && data.key.trim().length >= 8 && data.key.trim() !== TOR_KEY) {
+        try { localStorage.setItem('torMigrateFrom', DOC_ID); localStorage.setItem('torKey', data.key.trim()); localStorage.removeItem('torBase'); } catch (e) {}
+        setTimeout(() => location.reload(), 800);
+      }
     } catch (e) { console.error('Agenda ophalen mislukt:', e); }
   }
 
@@ -2671,6 +2918,407 @@
   };
 
   // Tor aaien (tik op Tor). Te veel aaien = boos.
+
+  // ===== Ventoux-schema Simon (16 dec 2026 - 8 mei 2027) =====
+  const VT_PLAN = {"0": {"f": "Start", "s": {"diZ": "Hub installeren + spin-down, 60 min Z2 (< 145 bpm) + krachttechniek (licht)", "za": "2 u buiten Z2 (< 145 bpm)", "zo": "rust of 30–45 min Z1 (< 130 bpm)"}}, "1": {"f": "Basis 1", "s": {"test": "Ma 21 dec: ramptest op de Hub (~45 min)", "diZ": "Z2 60 min + kracht", "K2": "Do: tempo 3×8 min", "B": "kracht B (3×10)", "za": "lange rit 2 u"}}, "2": {"f": "Basis 1", "s": {"C": "kracht C (bovenlichaam 1)", "diZ": "Z2 60 min op 140–150 W", "A": "kracht A in de gym (squat 3×10)", "K1": "tempo 3×10 min op 165–185 W, 4 min rustig ertussen (75 min)", "D": "kracht D (bovenlichaam 2)", "K2": "sweet spot 3×8 min op 190–200 W (70 min)", "B": "kracht B thuis, na de Z2 (RDL 3×10)", "za": "lange rit 2,5 u buiten, Z2 < 145 bpm", "zo": "Z2 60 min of 30 min rustig lopen"}}, "3": {"f": "Basis 1", "s": {"C": "kracht C", "diZ": "Z2 60–75 min op 140–150 W", "A": "kracht A in de gym (squat 3×8)", "K1": "sweet spot 3×10 min op 190–200 W (75 min)", "D": "kracht D", "K2": "lage cadans 3×6 min op 185–198 W, 60–65 rpm (70 min)", "B": "kracht B thuis, na de Z2 (RDL 3×8)", "za": "lange rit 2,5 u buiten, Z2", "zo": "Z2 60 min of 30 min rustig lopen"}}, "4": {"f": "Herstel en test", "s": {"C": "kracht C licht (2 sets)", "diZ": "Z2 60 min op 140 W", "A": "kracht A licht in de gym (2 sets)", "test": "ramptest (spin-down vooraf), stuur me het resultaat", "za": "Z2 90 min buiten", "zo": "Z2 45 min of rust", "B": "kracht B licht (2 sets)", "D": "kracht D licht (2 sets)"}}, "5": {"f": "Basis 2", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 4×6)", "K1": "sweet spot 3×12 min (88–94% FTP) (80 min)", "D": "kracht D", "K2": "tempo 2×20 min (76–87% FTP) (80 min)", "B": "kracht B thuis, na de Z2 (RDL 4×6)", "za": "lange rit 2,5–3 u buiten, Z2", "zo": "Z2 60 min of 30 min rustig lopen"}}, "6": {"f": "Basis 2", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 4×6)", "K1": "sweet spot 3×15 min (88–94% FTP) (90 min)", "D": "kracht D", "K2": "lage cadans 4×8 min (85–92% FTP, 60–65 rpm) (80 min)", "B": "kracht B thuis, na de Z2 (RDL 4×6)", "za": "lange rit 3 u buiten, Z2", "zo": "Z2 60 min of 30 min rustig lopen"}}, "7": {"f": "Basis 2", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 4×6)", "K1": "VO2max 5×3 min (106–115% FTP), 3 min rustig ertussen (65 min)", "D": "kracht D", "K2": "sweet spot 2×20 min (88–94% FTP) (80 min)", "B": "kracht B thuis, na de Z2 (RDL 4×6)", "za": "lange rit 3 u buiten, Z2", "zo": "Z2 90 min of 30 min rustig lopen"}}, "8": {"f": "Herstel en test", "s": {"C": "kracht C licht (2 sets)", "diZ": "Z2 60 min", "A": "kracht A licht in de gym (2 sets)", "test": "ramptest, stuur me het resultaat", "za": "Z2 1,5–2 u buiten", "zo": "Z2 45 min of rust", "B": "kracht B licht (2 sets)", "D": "kracht D licht (2 sets)"}}, "9": {"f": "Opbouw 1", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 4×5, zwaar)", "K1": "drempel 4×10 min (95–100% FTP), 5 min rustig ertussen (80 min)", "K2": "sweet spot 3×20 min (88–94% FTP) (90 min)", "B": "kracht B thuis, na de Z2 (RDL 4×5)", "za": "lange rit 3 u buiten, elke heuvel op drempel", "zo": "Z2 90 min", "D": "kracht D"}}, "10": {"f": "Opbouw 1", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 4×4–5)", "K1": "VO2max 5×4 min (106–115% FTP) (70 min)", "K2": "drempel 3×12 min (95–100% FTP) (80 min)", "B": "kracht B thuis, na de Z2 (RDL 4×4–5)", "za": "lange rit 3,5 u buiten, Z2", "zo": "Z2 90 min", "D": "kracht D"}}, "11": {"f": "Opbouw 1", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 4×4)", "K1": "VO2max 6×4 min (106–115% FTP) (75 min)", "K2": "drempel 3×15 min (95–100% FTP) (90 min)", "B": "kracht B thuis, na de Z2 (RDL 4×4)", "za": "lange rit 3,5 u buiten met 2×20 min tempo", "zo": "Z2 90 min", "D": "kracht D"}}, "12": {"f": "Herstel en test", "s": {"C": "kracht C licht (2 sets)", "diZ": "Z2 60 min", "A": "kracht A licht in de gym (2 sets)", "test": "ramptest, stuur me het resultaat", "za": "Z2 2 u buiten", "zo": "Z2 60 min", "B": "kracht B licht (2 sets)", "D": "kracht D licht (2 sets)"}}, "13": {"f": "Opbouw 2", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 3×5, split squat 2×8)", "K1": "over-unders 3×12 min (2 min 105% / 1 min 90%) (75 min)", "K2": "drempel 2×20 min (95–100% FTP) (80 min)", "za": "lange rit 3,5 u buiten, heuvels op drempel", "zo": "Z2 90 min", "B": "kracht B thuis, na de Z2 (RDL 2×5, overige 2 sets)", "D": "kracht D"}}, "14": {"f": "Opbouw 2", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 3×5)", "K1": "drempel 3×20 min (95–100% FTP) (100 min)", "K2": "lage cadans 3×15 min (85–92% FTP, 60–65 rpm) (90 min)", "za": "lange rit 4 u buiten, Z2", "zo": "Z2 90 min", "B": "kracht B thuis, na de Z2 (RDL 2×5)", "D": "kracht D"}}, "15": {"f": "Opbouw 2", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 3×4)", "K1": "VO2max 5×5 min (106–112% FTP) (80 min)", "K2": "Ventoux-simulatie 60 min op 90–93% FTP (90 min)", "za": "lange rit 4–4,5 u buiten (Pasen)", "zo": "Z2 90 min", "B": "kracht B thuis, na de Z2 (RDL 2×5)", "D": "kracht D"}}, "16": {"f": "Herstel en laatste test", "s": {"C": "kracht C licht (2 sets)", "diZ": "Z2 60 min", "A": "kracht A licht in de gym (2 sets)", "test": "laatste ramptest, daarna leggen we je klimvermogen vast", "za": "Z2 2 u buiten", "zo": "Z2 75 min", "B": "kracht B licht (2 sets)", "D": "kracht D licht (2 sets)"}}, "17": {"f": "Specifiek", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 3×4)", "K1": "Ventoux-simulatie 75 min op klimvermogen (100 min)", "K2": "2×30 min op klimvermogen, 10 min rustig ertussen (100 min)", "za": "heuvelrit 4 u (Ardennen), klimmen op klimvermogen", "zo": "Z2 90 min", "B": "kracht B thuis, na de Z2 (RDL 2×5)", "D": "kracht D"}}, "18": {"f": "Specifiek", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 2×4)", "K1": "Ventoux-simulatie 90 min op klimvermogen, eten en drinken zoals op de dag (zwaarste sessie; avondeten om 17:45)", "K2": "drempel 3×20 min (95–100% FTP) (100 min)", "za": "heuvelweekend dag 1, 3–4 u", "zo": "heuvelweekend dag 2, 2–3 u rustig", "B": "kracht B thuis, na de Z2 (RDL 2×4, overige 2 sets)", "D": "kracht D (2 sets)"}}, "19": {"f": "Taper", "s": {"diZ": "Z2 60 min", "A": "kracht A licht (squat 2×3), in de gym", "C": "kracht C licht (2×10)", "K1": "3×15 min op klimvermogen (80 min)", "K2": "VO2max 4×3 min (60 min)", "za": "Z2 2 u buiten", "zo": "Z2 60 min", "B": "kracht B licht (2 sets)", "D": "kracht D licht (2 sets)"}}, "20": {"f": "Klimweek", "s": {"K1": "Di: 3×5 min op klimvermogen (50 min)", "K2": "Do: 45 min rustig met 3×1 min hard · Vr: 30–40 min losrijden met 2×30 s", "za": "Za 8 mei: de Ventoux vanuit Bédoin (ontbijt 2,5–3 u voor de start)"}}};
+  const VT_W1 = new Date(2026, 11, 21);   // maandag week 1
+  const VT_N = 21;                         // week 0 t.e.m. 20
+  const VT_SLOTS = [
+    ['C', 'MA', 'KRACHT C'], ['diZ', 'DI', 'Z2'], ['A', 'WO', 'KRACHT A'], ['K1', 'WO', 'KERN 1'],
+    ['D', 'VR', 'KRACHT D'], ['K2', 'VR', 'KERN 2'],
+    ['za', 'ZA', 'LANGE RIT'], ['zo', 'ZO', 'Z2'], ['B', 'ZO', 'KRACHT B'], ['test', '', 'FTP-TEST (W)']
+  ];
+  const VT_EX = [
+    ['A', 'sq', 'BACK SQUAT', 'volgens fase', 1], ['A', 'bss', 'BULG. SPLIT SQUAT', '3 × 8 per been', 1], ['A', 'calf', 'KUITHEFFEN 1 BEEN', '3 × 12 per been', 1], ['A', 'plank', 'PLANK', '3 × 45 s (tijd in s)', 0],
+    ['B', 'rdl', 'ROEMEENSE DEADLIFT', 'volgens fase', 1], ['B', 'hip', 'HIP THRUST', '3 × 10', 1], ['B', 'step', 'STEP-UPS', '3 × 8 per been', 1], ['B', 'bug', 'DEAD BUG + ZIJPLANK', '3 × 10 + 2 × 30 s per kant', 0],
+    ['C', 'bench', 'BENCH PRESS', '3 × 8-12', 1], ['C', 'row', 'GEBOGEN ROEIEN', '3 × 8-12', 1], ['C', 'ohp', 'SCHOUDERDRUKKEN', '3 × 8-12', 1], ['C', 'curl', 'BICEPS CURL', '3 × 10-15', 1], ['C', 'push', 'PUSH-UPS', '2 × max (1-2 in reserve)', 0],
+    ['D', 'dbb', 'HALTER-BENCH PRESS', '3 × 8-12', 1], ['D', 'row1', 'EENARMIG ROEIEN', '3 × 10 per arm', 1], ['D', 'pull', 'PULL-OVER', '3 × 12', 1], ['D', 'tri', 'TRICEPS BOVEN HOOFD', '3 × 10-12', 1], ['D', 'ham', 'HAMMER CURL', '3 × 10-15', 1]
+  ];
+  const VT_PH = { 'Start': 'S', 'Basis 1': 'B1', 'Basis 2': 'B2', 'Herstel en test': 'H', 'Herstel en laatste test': 'H', 'Opbouw 1': 'O1', 'Opbouw 2': 'O2', 'Specifiek': 'SP', 'Taper': 'T', 'Klimweek': 'K' };
+  function vtMon(w) { const d = new Date(VT_W1); d.setDate(d.getDate() + 7 * (w - 1)); return d; }
+  function vtNow() { const t = new Date(); t.setHours(0, 0, 0, 0); return Math.floor((t - VT_W1) / 864e5 / 7) + 1; }
+  function vtS() { appState.ventoux = appState.ventoux || {}; ['done', 'log', 'ftp'].forEach(k => appState.ventoux[k] = appState.ventoux[k] || {}); return appState.ventoux; }
+  function vtLog(w, ex) { const v = ((appState.ventoux || {}).log || {})[w + '|' + ex]; return Array.isArray(v) ? v.map(x => x || {}) : []; }
+  const vtHas = (x) => x && (x.r !== undefined || x.kg !== undefined);
+  function vtDone(w, slot) {
+    const V = appState.ventoux || {};
+    if ((V.done || {})[w + '|' + slot]) return true;
+    if (slot === 'test') return !!(V.ftp || {})[w];
+    if ('ABCD'.includes(slot) && slot.length === 1) return VT_EX.some(e => e[0] === slot && vtLog(w, e[1]).some(vtHas));
+    return false;
+  }
+  function vtTarget(w, e) {
+    const line = ((VT_PLAN[w] || {}).s || {})[e[0]] || '';
+    if (/licht/.test(line)) { const m = e[1] === 'sq' && line.match(/squat (\d×\d+)/); return m ? m[1].replace('×', ' × ') : '2 sets, zelfde gewicht'; }
+    if (e[1] === 'sq') { const m = line.match(/squat ([\d×–-]+)/); return m ? m[1].replace('×', ' × ') : '3 × 8-10'; }
+    if (e[1] === 'rdl') { const m = line.match(/RDL ([\d×–-]+)/); return m ? m[1].replace('×', ' × ') : '3 × 8-10'; }
+    if (/overige 2 sets|\(2 sets\)/.test(line)) return e[3].replace(/^3 ×/, '2 ×');
+    return e[3];
+  }
+  // progressie: hoogste gewicht omhoog, of zelfde gewicht en meer herhalingen dan de vorige keer
+  function vtScore(sets) {
+    let kg = -1, r = 0;
+    sets.forEach(x => { const k = +x.kg || 0, rr = +x.r || 0; if (k > kg) { kg = k; r = rr; } else if (k === kg) r += rr; });
+    return { kg, r };
+  }
+  function vtUp(w, ex) {
+    const cur = vtLog(w, ex).filter(vtHas); if (!cur.length) return false;
+    for (let p = w - 1; p >= 0; p--) {
+      const pv = vtLog(p, ex).filter(vtHas); if (!pv.length) continue;
+      const a = vtScore(cur), b = vtScore(pv);
+      return a.kg > b.kg || (a.kg === b.kg && a.r > b.r);
+    }
+    return false;
+  }
+  function renderVentoux() {
+    const now = vtNow();
+    let h = '<thead><tr><th class="vn" rowspan="2"></th>';
+    for (let w = 0; w < VT_N; w++) h += `<th class="wh${w === now ? ' now' : ''}">${w}</th>`;
+    h += '</tr><tr>';
+    for (let w = 0; w < VT_N; w++) h += `<th class="ph${w === now ? ' now' : ''}">${VT_PH[(VT_PLAN[w] || {}).f] || ''}</th>`;
+    h += '</tr></thead><tbody><tr class="sec"><td class="vn">TRAININGEN</td>' + '<td></td>'.repeat(VT_N) + '</tr>';
+    VT_SLOTS.forEach(([k, d, n]) => {
+      h += `<tr><td class="vn"><em>${d}</em> ${n}</td>`;
+      for (let w = 0; w < VT_N; w++) {
+        const pl = !!((VT_PLAN[w] || {}).s || {})[k], dn = vtDone(w, k);
+        let cl = 'c' + (pl ? ' pl' : (dn ? '' : ' na')) + (dn ? ' done' : '') + (w === now ? ' cur' : '') + (pl && !dn && w < now && k !== 'doZ' ? ' miss' : '');
+        const txt = k === 'test' && (appState.ventoux || {}).ftp && appState.ventoux.ftp[w] ? appState.ventoux.ftp[w] : '';
+        h += `<td class="${cl}" onclick="vtTap(${w},'${k}')"><i>${txt}</i></td>`;
+      }
+      h += '</tr>';
+    });
+    h += '<tr class="pct"><td class="vn"><em>%</em> GEDAAN</td>';
+    for (let w = 0; w < VT_N; w++) {
+      const sl = VT_SLOTS.filter(([k]) => k !== 'doZ' && ((VT_PLAN[w] || {}).s || {})[k]);
+      const d = sl.filter(([k]) => vtDone(w, k)).length;
+      const pc = sl.length ? Math.round(100 * d / sl.length) : 0;
+      h += `<td class="c${pc === 100 ? ' full' : ''}${w === now ? ' cur' : ''}">${sl.length && (w <= now || d) ? pc : ''}</td>`;
+    }
+    h += '</tr>';
+    let g = '';
+    VT_EX.forEach(e => {
+      if (e[0] !== g) { g = e[0]; h += `<tr class="sec"><td class="vn">KRACHT ${g}</td>` + '<td></td>'.repeat(VT_N) + '</tr>'; }
+      h += `<tr><td class="vn">${e[2]}</td>`;
+      for (let w = 0; w < VT_N; w++) {
+        const pl = !!((VT_PLAN[w] || {}).s || {})[e[0]], L = vtLog(w, e[1]);
+        const first = L[0] || {};
+        const txt = L.length ? (e[4] && first.kg !== undefined && first.kg !== '' ? first.kg : (first.r ?? '')) : '';
+        const cl = 'c k' + (pl ? ' pl' : '') + (L.length ? ' log' : '') + (vtUp(w, e[1]) ? ' up' : '') + (w === now ? ' cur' : '');
+        h += `<td class="${cl}" onclick="vtEx(${w},'${e[1]}')"><i>${txt}</i></td>`;
+      }
+      h += '</tr>';
+    });
+    h += '</tbody>';
+    document.getElementById('vt-tab').innerHTML = h;
+    const p = VT_PLAN[now]; document.getElementById('vt-sub').textContent = p ? 'WEEK ' + now + ' · ' + p.f.toUpperCase() : '';
+  }
+  const VT_DAYS = { C: 'MA', diZ: 'DI', A: 'WO', K1: 'WO', D: 'VR', K2: 'VR', B: 'ZO', za: 'ZA', zo: 'ZO', test: '' };
+  const vtEsc = (x) => String(x || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  function vtInfo(t, d) { document.getElementById('vt-info').innerHTML = `<b>${t}</b>${d}`; }
+  window.vtTap = function(w, k) {
+    const line = ((VT_PLAN[w] || {}).s || {})[k] || 'niet gepland deze week';
+    const nm = (VT_SLOTS.find(x => x[0] === k) || [])[2] || k;
+    const m = vtMon(w), e = new Date(m); e.setDate(e.getDate() + 6);
+    const per = `WEEK ${w} · ${m.getDate()}/${m.getMonth() + 1}-${e.getDate()}/${e.getMonth() + 1} · ${VT_DAYS[k]} ${nm}`;
+    if (k === 'test') { vtFtp(w, per, line); return; }
+    const V = vtS(), key = w + '|' + k;
+    snapshotBeforeChange();
+    if (V.done[key]) delete V.done[key]; else V.done[key] = Date.now();
+    saveState(); renderVentoux();
+    vtInfo(per + (vtDone(w, k) ? ' · GEDAAN' : ''), vtEsc(line));
+  };
+  function vtFtp(w, per, line) {
+    const v = ((appState.ventoux || {}).ftp || {})[w] || '';
+    { const b0 = document.getElementById('vt-box'); b0.className = 'box'; } document.getElementById('vt-box').innerHTML = `<div class="t">FTP-TEST · WEEK ${w}</div><div class="g">${vtEsc(line)}</div>
+      <div class="row"><span>FTP</span><input id="vt-ftp" inputmode="numeric" value="${v}"><u>W</u></div>
+      <div class="btns"><button onclick="vtClose()">TERUG</button><button class="ok" onclick="vtSaveFtp(${w})">OK</button></div>`;
+    document.getElementById('vt-pop').classList.add('open');
+  }
+  window.vtSaveFtp = function(w) {
+    const v = document.getElementById('vt-ftp').value.trim(), V = vtS();
+    snapshotBeforeChange();
+    if (v) V.ftp[w] = +v || v; else delete V.ftp[w];
+    saveState(); vtClose(); vtRender();
+  };
+  window.vtEx = function(w, id) {
+    const e = VT_EX.find(x => x[1] === id); if (!e) return;
+    const L = vtLog(w, id);
+    let prev = '', pw = -1;
+    for (let p = w - 1; p >= 0; p--) { const pv = vtLog(p, id); if (pv.length) { pw = p; prev = pv.map(x => (x.r ?? '') + (e[4] && x.kg !== undefined && x.kg !== '' ? '×' + x.kg : '')).join('  '); break; } }
+    let rows = '';
+    for (let i = 0; i < 4; i++) {
+      const x = L[i] || {};
+      rows += `<div class="row"><span>SET ${i + 1}</span><input class="vr" inputmode="numeric" placeholder="${e[4] ? 'herh' : 'aantal'}" value="${x.r ?? ''}">${e[4] ? `<u>×</u><input class="vk" inputmode="decimal" placeholder="kg" value="${x.kg ?? ''}"><u>KG</u>` : ''}</div>`;
+    }
+    document.getElementById('vt-box').className = 'box';
+    document.getElementById('vt-box').innerHTML = `<div class="t">${e[2]} · WEEK ${w}</div><div class="g">Kracht ${e[0]} · doel ${vtTarget(w, e)}</div>${rows}
+      ${prev ? `<div class="prev">Vorige keer (week ${pw}): ${prev}</div>` : ''}
+      <div class="btns"><button onclick="vtClose()">TERUG</button><button class="ok" onclick="vtSaveEx(${w},'${id}')">OK</button></div>`;
+    document.getElementById('vt-pop').classList.add('open');
+  };
+  window.vtSaveEx = function(w, id) {
+    const rs = [...document.querySelectorAll('#vt-box .row')];
+    const out = rs.map(r => {
+      const a = (r.querySelector('.vr') || {}).value, b = (r.querySelector('.vk') || {}).value;
+      const o = {};
+      if (a && a.trim()) o.r = +a.replace(',', '.') || a.trim();
+      if (b && b.trim()) o.kg = +b.replace(',', '.') || b.trim();
+      return o;
+    }).filter(o => o.r !== undefined || o.kg !== undefined);
+    const V = vtS();
+    snapshotBeforeChange();
+    if (out.length) V.log[w + '|' + id] = out; else delete V.log[w + '|' + id];
+    saveState(); vtClose(); renderVentoux();
+  };
+  window.vtClose = function() { document.getElementById('vt-pop').classList.remove('open'); };
+
+  // ===== Ventoux dagschema: vandaag open, andere dagen als dun balkje =====
+  const VT_START = new Date(2026, 11, 16), VT_END = new Date(2027, 4, 8);
+  const VT_KR = ['A', 'B', 'C', 'D'];
+  const vtOpen = new Set();
+  let vtTab = 'dag';
+  function vtDS() { try { return JSON.parse(localStorage.getItem('torDagschema') || 'null'); } catch (e) { return null; } }
+  function vtIso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function vtWeekOf(d) { return Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - VT_W1) / 864e5 / 7) + 1; }
+  function vtSlot(it, w) {
+    if (!it.s) return null;
+    const P = (VT_PLAN[w] || {}).s || {};
+    let sl = it.s;
+    if (!P[sl] && P.test && (sl === 'K2' || sl === 'C')) sl = 'test';
+    return { k: sl, pl: !!P[sl], txt: P[sl] || '' };
+  }
+  // kracht is pas 'goed' bij progressive overload t.o.v. de vorige keer (of de allereerste keer)
+  function vtKrGood(w, X) {
+    const ex = VT_EX.filter(e => e[0] === X);
+    const logged = ex.filter(e => vtLog(w, e[1]).some(vtHas));
+    if (!logged.length) return false;
+    if (logged.some(e => vtUp(w, e[1]))) return true;
+    return !ex.some(e => { for (let p = w - 1; p >= 0; p--) if (vtLog(p, e[1]).some(vtHas)) return true; return false; });
+  }
+  function vtItState(it, i, d, w) {
+    const sl = vtSlot(it, w), V = appState.ventoux || {};
+    if (sl) {
+      if (!sl.pl) return { st: 'na', sl };
+      const dn = vtDone(w, sl.k);
+      if (VT_KR.includes(sl.k)) return { st: vtKrGood(w, sl.k) ? 'good' : (dn ? 'ok' : ''), sl };
+      return { st: dn ? 'good' : '', sl };
+    }
+    return { st: ((V.day || {})[vtIso(d) + '|' + i]) ? 'good' : '' };
+  }
+  const VT_DN = ['MA', 'DI', 'WO', 'DO', 'VR', 'ZA', 'ZO'];
+  const vtExp = new Set();   // handmatig opengeklapte weekdagen (0 = ma)
+  const VT_SHORT = { sq: 'SQUAT', bss: 'SPLIT SQUAT', calf: 'KUITEN', plank: 'PLANK (s)', rdl: 'RDL', hip: 'HIP THRUST', step: 'STEP-UPS', bug: 'DEAD BUG', bench: 'BENCH', row: 'ROEIEN', ohp: 'SCHOUDERS', curl: 'CURL', push: 'PUSH-UPS', dbb: 'HALTER-BENCH', row1: 'ROEIEN 1 ARM', pull: 'PULL-OVER', tri: 'TRICEPS', ham: 'HAMMER CURL' };
+  function vtAddMin(t, m) { const r = /^(\d\d):(\d\d)/.exec(t || ''); if (!r) return t || ''; const x = +r[1] * 60 + +r[2] + m; return String(Math.floor(x / 60) % 24).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); }
+  // welke oefeningen en hoeveel sets in krachttraining X in week w
+  function vtSetsFor(w, X) {
+    const P = (VT_PLAN[w] || {}).s || {}, line = P[X] || '';
+    if (!line) return [];
+    let exs = VT_EX.filter(e => e[0] === X);
+    if (X === 'C' && /C \+ D/.test(line)) exs = VT_EX.filter(e => e[0] === 'C' || e[0] === 'D');
+    if (X === 'A' && /\+ C licht/.test(line)) exs = exs.concat(VT_EX.filter(e => e[0] === 'C'));
+    return exs.map(e => {
+      const t = vtTarget(w, e); let n = 3;
+      const m = /^(\d)\s*×/.exec(t); if (m) n = +m[1];
+      if (/2 sets/.test(t) || /2 sets|\(2 sets\)|licht/.test(line)) n = Math.min(n, 2);
+      return { e, n, t };
+    });
+  }
+  // alle lijntjes van een dag in week w (krachttraining = kopregel + één lijntje per set)
+  function vtRows(DS, wd, w) {
+    const out = [];
+    DS[wd].i.forEach((it, i) => {
+      if (it.s && VT_KR.includes(it.s)) {
+        out.push({ k: 'kh', it, i, X: it.s, t: it.t });
+        let m = 0; const L = vtSetsFor(w, it.s); const tot = L.reduce((a, x) => a + x.n, 0) || 1;
+        L.forEach(x => { for (let j = 0; j < x.n; j++) { out.push({ k: 'set', X: it.s, e: x.e, j, tg: x.t, t: vtAddMin(it.t, (it.keuze && vtPlaceOf(it, w) === 'gym' ? 5 : 0) + Math.round(m * (it.dur || 32) / tot)) }); m++; } });
+      } else out.push({ k: 'it', it, i, t: it.t });
+    });
+    return out;
+  }
+  // gym of thuis (op thuiswerkdagen), per week bewaard
+  function vtPlaceOf(it, w) { return (((appState.ventoux || {}).place || {})[w + '|' + it.s]) || it.place || 'thuis'; }
+  window.vtPlace = function(w, X, v) { const V = vtS(); V.place = V.place || {}; snapshotBeforeChange(); V.place[w + '|' + X] = v; saveState(); renderVtDag(); };
+  function vtSetState(w, e, j, d, t0) {
+    const planned = ['A', 'B', 'C', 'D'].some(X => vtSetsFor(w, X).some(x => x.e[1] === e[1] && x.n > j));
+    if (!planned) return 'na';
+    const cur = vtLog(w, e[1])[j];
+    if (cur && (cur.r !== undefined || cur.kg !== undefined)) {
+      for (let p = w - 1; p >= 0; p--) {
+        const pv = vtLog(p, e[1])[j];
+        if (pv && (pv.r !== undefined || pv.kg !== undefined)) {
+          const k1 = +cur.kg || 0, k0 = +pv.kg || 0, r1 = +cur.r || 0, r0 = +pv.r || 0;
+          return k1 > k0 || (k1 === k0 && r1 > r0) ? 'good' : 'ok';
+        }
+      }
+      return 'good';
+    }
+    return d < t0 ? 'miss' : '';
+  }
+  function vtRowState(r, d, w, t0) {
+    if (r.k === 'set') return vtSetState(w, r.e, r.j, d, t0);
+    const x = vtItState(r.it, r.i, d, w);
+    if (x.st === 'na') return 'na';
+    return x.st || (d < t0 ? 'miss' : '');
+  }
+  function renderVtDag() {
+    const el = document.getElementById('vt-dag'), DS = vtDS();
+    if (!DS) { el.innerHTML = '<div class="vd-leg" style="font-size:11px;margin-top:20px">Het dagschema komt via je Google-script. Plak het nieuwe script, implementeer een nieuwe versie en open de app opnieuw.</div>'; return; }
+    const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    const wNow = vtWeekOf(t0), wdNow = (t0.getDay() + 6) % 7;
+    const dOf = (w, wd) => { const d = new Date(vtMon(w)); d.setDate(d.getDate() + wd); return d; };
+    const inPlan = (d) => d >= VT_START && d <= VT_END;
+    let h = '<table class="vr"><thead><tr><th class="vr-l"></th>';
+    for (let w = 0; w < VT_N; w++) h += `<th class="vr-w${w === wNow ? ' cw' : ''}">${w}</th>`;
+    h += '</tr><tr><th class="vr-l vr-s">% GEDAAN</th>';
+    for (let w = 0; w < VT_N; w++) {
+      let tot = 0, ok = 0;
+      for (let wd = 0; wd < 7; wd++) { const d = dOf(w, wd); if (!inPlan(d) || d > t0) continue; vtRows(DS, wd, w).forEach(r => { const st = vtRowState(r, d, w, t0); if (st === 'na') return; tot++; if (st === 'good') ok++; }); }
+      const pc = tot ? ok / tot : null;
+      h += `<th class="vr-pc"><i style="${pc === null ? '' : `background:rgba(61,220,132,${(0.15 + 0.85 * pc).toFixed(2)})`}"></i></th>`;
+    }
+    h += '</tr></thead><tbody>';
+    for (let wd = 0; wd < 7; wd++) {
+      const day = DS[wd], open = wd === wdNow ? !vtExp.has('-' + wd) : vtExp.has(wd);
+      const dCur = dOf(wNow, wd), isoCur = vtIso(dCur);
+      h += `<tr class="vr-dh${wd === wdNow ? ' today' : ''}" onclick="vtExpand(${wd})"><td class="vr-l"><span class="ar">${open ? '▾' : '▸'}</span> ${VT_DN[wd]}${wd === wdNow ? ' · VANDAAG' : ''} <small>${dCur.getDate()}/${dCur.getMonth() + 1} · ${day.k}</small></td>`;
+      for (let w = 0; w < VT_N; w++) {
+        const d = dOf(w, wd);
+        if (!inPlan(d)) { h += '<td class="vr-c out"></td>'; continue; }
+        if (open) { h += `<td class="vr-c hd${w === wNow ? ' cw' : ''}"></td>`; continue; }
+        const segs = vtRows(DS, wd, w).map(r => { const st = vtRowState(r, d, w, t0); return st === 'na' ? '' : `<b class="${st}"></b>`; }).join('');
+        h += `<td class="vr-c mini${w === wNow ? ' cw' : ''}">${segs}</td>`;
+      }
+      h += '</tr>';
+      if (!open) continue;
+      vtRows(DS, wd, wNow).forEach(r => {
+        const st = vtRowState(r, dCur, wNow, t0);
+        let lab, act;
+        if (r.k === 'set') {
+          const L = vtLog(wNow, r.e[1])[r.j] || {}, bw = !r.e[4];
+          lab = `<span class="ck">${st === 'good' || st === 'ok' ? '✓' : ''}</span><em>${vtEsc(r.t)}</em><span class="tx">${VT_SHORT[r.e[1]] || r.e[2]} ${r.j + 1}</span><span class="in"><input inputmode="numeric" placeholder="${bw ? '#' : 'x'}" value="${L.r ?? ''}" onclick="event.stopPropagation()" onchange="vtSetIn(${wNow},'${r.e[1]}',${r.j},'r',this.value)">${bw ? '' : `<input class="kg" inputmode="decimal" placeholder="kg" value="${L.kg ?? ''}" onclick="event.stopPropagation()" onchange="vtSetIn(${wNow},'${r.e[1]}',${r.j},'kg',this.value)">`}</span>`;
+          act = '';
+        } else {
+          const x = vtItState(r.it, r.i, dCur, wNow);
+          const extra = x.sl ? (x.sl.pl ? ' · ' + vtEsc(x.sl.txt) : ' · niet deze week') : '';
+          const pl = r.k === 'kh' && r.it.keuze ? vtPlaceOf(r.it, wNow) : '';
+          const keuze = pl ? `<span class="kz"><b class="${pl === 'gym' ? 'on' : ''}" onclick="event.stopPropagation();vtPlace(${wNow},'${r.X}','gym')">GYM</b><b class="${pl === 'thuis' ? 'on' : ''}" onclick="event.stopPropagation();vtPlace(${wNow},'${r.X}','thuis')">THUIS</b></span>` : '';
+          lab = `<span class="ck">${st === 'good' || st === 'ok' ? '✓' : ''}</span><em>${vtEsc(r.t)}</em><span class="tx">${vtEsc(r.it.x)}${extra}</span>${keuze}`;
+          act = r.k === 'kh' && x.sl && x.sl.pl ? `vtKracht(${wNow},'${r.X}')` : `vtCheck('${isoCur}',${r.i},${wNow})`;
+        }
+        h += `<tr class="vr-it ${st}${r.k === 'kh' ? ' tr kh' : ''}${r.k === 'set' ? ' set' : ''}${r.it && r.it.s && !VT_KR.includes(r.it.s) ? ' tr' : ''}"><td class="vr-l"${act ? ` onclick="${act}"` : ''}>${lab}</td>`;
+        for (let w = 0; w < VT_N; w++) {
+          const d = dOf(w, wd);
+          if (!inPlan(d)) { h += '<td class="vr-c out"></td>'; continue; }
+          const c = vtRowState(r, d, w, t0);
+          let a2 = '';
+          if (c !== 'na') a2 = (r.k === 'set' || r.k === 'kh') ? `vtKracht(${w},'${r.X}')` : `vtCheck('${vtIso(d)}',${r.i},${w})`;
+          h += `<td class="vr-c cell ${c}${w === wNow ? ' cw' : ''}"${a2 ? ` onclick="${a2}"` : ''}><i></i></td>`;
+        }
+        h += '</tr>';
+      });
+    }
+    h += '</tbody></table><div class="vd-leg"><i style="background:var(--vt-done)"></i>gedaan / zwaarder dan vorige week<i style="background:#8a8a8a"></i>set gedaan, niet zwaarder<i style="background:#5a1c1c"></i>gemist · tik op een dag om open of dicht te klappen</div>';
+    el.innerHTML = h;
+    const F = (appState.ventoux || {}).ftp || {}, fk = Object.keys(F).map(Number).sort((a, b) => a - b);
+    const p = VT_PLAN[wNow]; document.getElementById('vt-sub').textContent = (p ? 'WEEK ' + wNow + ' · ' + p.f.toUpperCase() : '') + (fk.length ? ' · FTP ' + fk.map(k => F[k]).join(' → ') + ' W' : '');
+  }
+  window.vtSetIn = function(w, id, j, f, v) {
+    const V = vtS(), key = w + '|' + id;
+    snapshotBeforeChange();
+    const L = Array.isArray(V.log[key]) ? V.log[key].slice() : [];
+    while (L.length <= j) L.push({});
+    const o = { ...(L[j] || {}) }; v = String(v).trim().replace(',', '.');
+    if (v === '') delete o[f]; else o[f] = +v || v;
+    L[j] = o;
+    while (L.length && !Object.keys(L[L.length - 1] || {}).length) L.pop();
+    if (L.length) V.log[key] = L; else delete V.log[key];
+    saveState(); renderVtDag();
+  };
+  window.vtExpand = function(wd) {
+    const today = (new Date().getDay() + 6) % 7;
+    if (wd === today) { if (vtExp.has('-' + wd)) vtExp.delete('-' + wd); else vtExp.add('-' + wd); }
+    else if (vtExp.has(wd)) vtExp.delete(wd); else vtExp.add(wd);
+    renderVtDag();
+  };
+  let vtSel = null;
+  window.vtPick = function(iso) { vtSel = iso && iso !== vtIso(new Date()) ? iso : null; renderVtDag(); };
+  window.vtToggle = function(iso) {
+    const today = vtIso(new Date());
+    if (iso === today) { if (vtOpen.has('-' + iso)) vtOpen.delete('-' + iso); else vtOpen.add('-' + iso); }
+    else if (vtOpen.has(iso)) vtOpen.delete(iso); else vtOpen.add(iso);
+    renderVtDag();
+  };
+  window.vtCheck = function(iso, i, w) {
+    const DS = vtDS(); if (!DS) return;
+    const d = new Date(iso + 'T12:00:00'), wd = (d.getDay() + 6) % 7, it = DS[wd].i[i];
+    const sl = vtSlot(it, w), V = vtS();
+    snapshotBeforeChange();
+    if (sl) {
+      if (!sl.pl) return;
+      if (sl.k === 'test') { vtFtp(w, '', sl.txt); return; }
+      const key = w + '|' + sl.k;
+      if (V.done[key]) delete V.done[key]; else V.done[key] = Date.now();
+    } else {
+      V.day = V.day || {};
+      const key = iso + '|' + i;
+      if (V.day[key]) delete V.day[key]; else V.day[key] = Date.now();
+    }
+    saveState(); renderVtDag();
+  };
+  // alle oefeningen van een krachttraining in één venster
+  window.vtKracht = function(w, X) {
+    const ex = VT_EX.filter(e => e[0] === X);
+    let h = `<div class="t">KRACHT ${X} · WEEK ${w}</div><div class="g">${vtEsc(((VT_PLAN[w] || {}).s || {})[X] || '')}</div>`;
+    ex.forEach(e => {
+      const L = vtLog(w, e[1]);
+      let prev = '';
+      for (let p = w - 1; p >= 0; p--) { const pv = vtLog(p, e[1]); if (pv.some(vtHas)) { prev = 'vorige: ' + pv.map(x => (x.r ?? '') + (e[4] && x.kg !== undefined && x.kg !== '' ? '×' + x.kg : '')).join(' '); break; } }
+      const hist = []; for (let p = 0; p < w; p++) { const pv = vtLog(p, e[1]).filter(vtHas); if (pv.length) { const sc = vtScore(pv); hist.push(e[4] && sc.kg > 0 ? sc.kg : sc.r); } }
+      if (hist.length > 1) prev += ' · verloop: ' + hist.slice(-6).join(' → ');
+      h += `<div class="ex" data-id="${e[1]}"><div class="n${vtUp(w, e[1]) ? ' up' : ''}">${e[2]}</div><div class="g">doel ${vtTarget(w, e)}${prev ? ' · ' + prev : ''}</div><div class="sl${e[4] ? '' : ' bw'}">`;
+      for (let i = 0; i < 4; i++) { const x = L[i] || {}; h += `<div><input class="vr" inputmode="numeric" placeholder="${e[4] ? 'herh' : 'aantal'}" value="${x.r ?? ''}"><input class="vk" inputmode="decimal" placeholder="kg" value="${x.kg ?? ''}"></div>`; }
+      h += '</div></div>';
+    });
+    h += `<div class="btns"><button onclick="vtClose()">TERUG</button><button class="ok" onclick="vtSaveKr(${w},'${X}')">OK</button></div>`;
+    const b = document.getElementById('vt-box'); b.className = 'box big'; b.innerHTML = h;
+    document.getElementById('vt-pop').classList.add('open');
+  };
+  window.vtSaveKr = function(w, X) {
+    const V = vtS();
+    snapshotBeforeChange();
+    document.querySelectorAll('#vt-box .ex').forEach(exEl => {
+      const id = exEl.dataset.id;
+      const out = [...exEl.querySelectorAll('.sl > div')].map(dv => {
+        const a = dv.querySelector('.vr').value.trim(), b = dv.querySelector('.vk').value.trim(), o = {};
+        if (a) o.r = +a.replace(',', '.') || a;
+        if (b) o.kg = +b.replace(',', '.') || b;
+        return o;
+      });
+      while (out.length && out[out.length - 1].r === undefined && out[out.length - 1].kg === undefined) out.pop();
+      if (out.length) V.log[w + '|' + id] = out; else delete V.log[w + '|' + id];
+    });
+    saveState(); vtClose(); vtRender();
+  };
+  function vtRender() { if (vtTab === 'dag') renderVtDag(); else renderVentoux(); }
+  window.vtView = function(t) {
+    vtTab = t;
+    document.getElementById('vt-dag').style.display = t === 'dag' ? '' : 'none';
+    document.getElementById('vt-wrap').style.display = t === 'kr' ? '' : 'none';
+    document.getElementById('vt-info').style.display = t === 'kr' ? '' : 'none';
+    vtRender();
+    
+  };
+  window.openFitness = function(e) {
+    if (e) e.stopPropagation();
+    document.getElementById('vt').classList.add('open');
+    vtSel = null; vtTab = 'dag';
+    renderVentoux();
+    const w = document.getElementById('vt-wrap'), n = Math.max(0, vtNow() - 2);
+    w.scrollLeft = n * 20;
+    vtView(vtTab);
+  };
+  window.closeFitness = function() { document.getElementById('vt').classList.remove('open'); vtClose(); };
+
   // lang drukken op Tor = blokjes opeten
   let eatTimer = null, eatFired = false;
   (function() {
@@ -3261,6 +3909,7 @@
     document.getElementById('set-simon').value = NTFY_SIMON;
     document.getElementById('set-janne').value = NTFY_JANNE;
     document.getElementById('set-agenda').value = AGENDA_URL;
+    { const ks = document.getElementById('key-state'); if (ks) ks.innerText = TOR_KEY ? 'BEVEILIGD - CODE ' + DOC_ID.slice(2, 8).toUpperCase() + ' (moet op beide telefoons gelijk zijn)' : 'NIET BEVEILIGD: geen sleutel gevonden op 1/1/2040 in de agenda'; }
     document.getElementById('set-me').value = ME;
     document.getElementById('set-sound').checked = localStorage.getItem('torSound') === '1';
     document.getElementById('share-who').innerText = (ME === 'janne') ? 'SIMON' : 'JANNE';
@@ -3344,6 +3993,13 @@
   setInterval(loadAgenda, AGENDA_POLL_MS);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) loadAgenda(); });
 </script>
+<div id="vt" onclick="event.stopPropagation()">
+  <div class="vt-top"><b>VENTOUX 8 MEI<small id="vt-sub"></small></b><button class="vt-x" onclick="closeFitness()">X</button></div>
+  <div class="vt-wrap" id="vt-dag"></div>
+  <div class="vt-wrap" id="vt-wrap" style="display:none"><table id="vt-tab"></table></div>
+  <div class="vt-info" id="vt-info" style="display:none"><b>TIK OP EEN VAKJE</b>Training: tik = afvinken. Kracht: tik = sets invullen. Groen = gedaan, wit = progressie.</div>
+</div>
+<div id="vt-pop" onclick="if(event.target===this)vtClose()"><div class="box" id="vt-box"></div></div>
 <script>
 // ---- automatisch updaten: kijkt of er een nieuwe versie op GitHub staat en herlaadt dan ----
 (function() {
