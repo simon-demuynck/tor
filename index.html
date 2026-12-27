@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
   <meta name="theme-color" content="#000000">
-  <meta name="tor-version" content="2026-12-27-2200">
+  <meta name="tor-version" content="2026-12-27-2250">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>TOR</title>
@@ -1046,6 +1046,25 @@
     .main7 > section.lcol { border-bottom: 4px solid #f2f2f2 !important; padding-bottom: 6px !important; }
     .main7 > section.rcol { border-bottom: 4px solid #f2f2f2 !important; padding-bottom: 6px !important; }
     #stack-janne, #stack-simon { grid-template-columns: repeat(6, 15px) !important; justify-content: center !important; }
+    /* + TAAK als knop in het lint; invulveld verschijnt bovenaan */
+    .sg9 { grid-template-columns: repeat(2, minmax(0,1fr)) 4px minmax(0,1fr) 4px repeat(2, minmax(0,1fr)) 4px repeat(2, minmax(0,1fr)) !important; }
+    #task-add { display: none !important; }
+    #task-add.open { display: flex !important; position: fixed; left: 10px; right: 10px; top: max(10px, env(safe-area-inset-top)); z-index: 4000; background: #000; border: 2px solid #f2f2f2; padding: 8px; gap: 6px; margin: 0 !important; }
+    #task-add.open .task-input { flex: 1; font-size: 14px !important; height: 34px; }
+    .gear-top { position: absolute; left: 2px; top: 2px; z-index: 6; background: none; border: 0; color: #8a8a8a; font-size: 15px; padding: 2px 4px; }
+    /* minder witruimte tussen de taken */
+    #task-list .task-item { min-height: 19px !important; height: 19px; padding-top: 0 !important; padding-bottom: 0 !important; }
+    .rcol .task-list { row-gap: 1px !important; }
+    /* blokjes: rijtjes van 4 */
+    #stack-janne, #stack-simon { grid-template-columns: repeat(4, 15px) !important; }
+    /* takenlijst: 3 kolommen, kolom per kolom gevuld */
+    .main7 > section.rcol .task-list { display: block !important; overflow: hidden !important; position: relative; }
+    #tcols { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 6px; }
+    #tcols .tcl { min-width: 0; overflow: hidden; display: flex; flex-direction: column; gap: 2px; }
+    #tcols .tcl:last-child { overflow-y: auto; }
+    #tcols .task-item { height: 19px !important; min-height: 19px !important; flex: none; cursor: pointer; }
+    #tcols .task-item span { white-space: nowrap !important; overflow: hidden !important; text-overflow: clip !important; min-width: 0; }
+    #now-auto, #now-grid, #todo-grid { display: none !important; }
   </style>
 </head>
 <body>
@@ -1053,6 +1072,7 @@
 <div class="app tx tx7" id="app">
   <main class="main7">
       <div id="tor-tile" class="catzone2">
+        <button type="button" class="gear-top" onclick="event.stopPropagation(); openSetup()" title="Instellingen">&#9881;</button>
         <span id="tor-mood-label" class="hide"></span>
         <div class="samen"><span id="score-total">0</span></div>
         <div id="blk-tip" class="blk-tip"></div>
@@ -1102,7 +1122,8 @@
         <div id="water-row" class="srow" onclick="giveWater()"><span class="sl2"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 6 6.5 9 6.5 12.2a6.5 6.5 0 0 1-13 0C5.5 12 8 9 12 3z"/></svg></span><b id="st-water" class="sn"></b></div>
         <div id="litter-row" class="srow" onclick="cleanLitter()"><span class="sl2"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18l-2 8H5z"/><path d="M9.5 11q0-2.3 2.5-2.3t2.5 2.3M11 8.7q1-2 2 0"/></svg></span><b id="st-litter" class="sn"></b><b id="litter-text" class="hide"></b><div id="litter-fx" class="hide"></div></div>
         <i class="gsp"></i>
-        <div id="lists-btn" class="srow" onclick="openLists()"><span class="sl2"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg></span><b id="lists-count" class="sn"></b></div>
+        <div id="lists-btn" class="srow" onclick="openLists()"><span class="sl2"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h11l2-8H6.3"/><circle cx="9" cy="19" r="1.4" fill="currentColor"/><circle cx="17" cy="19" r="1.4" fill="currentColor"/></svg></span><b id="lists-count" class="sn"></b></div>
+        <div id="add-btn" class="srow" onclick="openAdd()"><span class="sl2"><svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M12 5v14M5 12h14"/></svg></span><b class="sn"></b></div>
         <div id="fold-box" style="display:none"><b id="fold-count"></b></div>
         </div>
       </div>
@@ -1115,19 +1136,20 @@
 
         <div class="task-list" id="task-list">
           <div class="tsec">VANDAAG</div>
-          <div id="daily-cell" class="daily task-item late" onclick="completeDaily()">
-            <div class="check-hit"><div class="checkbox"></div></div><span id="daily-title"></span>
+          <div id="daily-cell" class="daily task-item late">
+            <div class="check-hit" onclick="event.stopPropagation(); completeDaily()"><div class="checkbox"></div></div><span id="daily-title"></span>
           </div>
           <div id="now-auto"></div>
           <div id="now-grid"></div>
           <div class="tsec">LATER</div>
           <div id="todo-grid"></div>
+          <div id="tcols"><div class="tcl"></div><div class="tcl"></div><div class="tcl"></div></div>
         </div>
         <div id="tasks-more" class="tasks-more"></div>
-        <form class="task-add" onsubmit="addTodoInline(event)">
+        <form id="task-add" class="task-add" onsubmit="addTodoInline(event)">
           <input id="task-input" class="task-input" placeholder="+ TAAK" autocomplete="off" enterkeyhint="done">
           <button type="submit" class="task-add-btn">+</button>
-          <button type="button" class="task-add-btn gear-btn" onclick="event.stopPropagation(); openSetup()" title="Instellingen">&#9881;</button>
+          <button type="button" class="task-add-btn" onclick="closeAdd()">✕</button>
         </form>
         <span id="sync-state" class="sync-state"></span>
       </div>
@@ -1747,14 +1769,29 @@
   };
 
   // Taak toevoegen vanuit de tegel zelf
+  // takenlijst in 3 kolommen: eerst kolom 1 vol, dan 2, de rest in kolom 3 (alleen die scrolt)
+  function layoutTaskCols() {
+    const list = document.getElementById('task-list'), wrap = document.getElementById('tcols'); if (!list || !wrap) return;
+    const cols = [...wrap.children], daily = document.getElementById('daily-cell'), nowGrid = document.getElementById('now-grid');
+    cols.forEach(c => [...c.children].forEach(ch => { if (ch === daily) list.insertBefore(daily, document.getElementById('now-auto')); else ch.remove(); }));
+    const items = [];
+    if (daily && !daily.classList.contains('done') && daily.style.display !== 'none' && (document.getElementById('daily-title') || {}).textContent) items.push(daily);
+    items.push(...nowGrid.querySelectorAll('.task-item'));
+    const ROW = 21, n = Math.max(1, Math.floor((wrap.clientHeight || list.clientHeight || 200) / ROW));
+    items.forEach((it, i) => cols[Math.min(2, Math.floor(i / n))].appendChild(it));
+  }
+  window.addEventListener('resize', () => { try { layoutTaskCols(); } catch (e) {} });
   window.addTodoInline = function(e) {
     e.preventDefault();
     const input = document.getElementById('task-input');
     const title = input.value.trim().toUpperCase();
-    if (!title) return;
+    if (!title) { closeAdd(); return; }
     addNewItem('todos', title);
     input.value = '';
+    closeAdd();
   };
+  window.openAdd = function() { const f = document.getElementById('task-add'); f.classList.add('open'); const i = document.getElementById('task-input'); i.value = ''; setTimeout(() => i.focus(), 30); };
+  window.closeAdd = function() { const f = document.getElementById('task-add'); f.classList.remove('open'); document.getElementById('task-input').blur(); };
 
   window.completeItem = function(type, id) {
     const item = appState[type].find(t => t.id === id);
@@ -2258,11 +2295,12 @@
       div.addEventListener('mouseleave', lpStop);
       div.addEventListener('contextmenu', (e) => e.preventDefault());
       box.addEventListener('click', (e) => { if (lpFired) { e.stopImmediatePropagation(); lpFired = false; } }, true);
-      span.onclick = (e) => { e.stopPropagation(); if (lpFired) { lpFired = false; return; } toggleHighlight(task.id); };
+      div.onclick = (e) => { if (lpFired) { lpFired = false; return; } toggleHighlight(task.id); };
       div.appendChild(box); div.appendChild(span);
       nowGrid.appendChild(div);
     });
     scroller.scrollTop = keepScroll;
+    layoutTaskCols();
     const doneToday = (appState.doneLog || {})[getTodayString()] || 0;
     document.getElementById('tasks-more').innerText = `${open.length} ${open.length === 1 ? 'TAAK' : 'TAKEN'} OPEN  -  ${doneToday} VANDAAG AFGEVINKT`;
 
@@ -2384,7 +2422,7 @@
         ${spl}${lines.map(l => `<div class="mc-ev">${esc(l)}</div>`).join('')}</div>`;
     }
     g.innerHTML = h;
-    g.querySelectorAll('.mc-sp').forEach(el => el.onclick = (e) => { e.stopPropagation(); if (el.dataset.who === 'simon' && vtDS()) openFitness(e); else openSport(el.dataset.who, el.dataset.k); });
+    g.querySelectorAll('.mc').forEach(el => { const sp = el.querySelector('.mc-sp'); if (!sp) return; el.style.cursor = 'pointer'; el.onclick = (e) => { e.stopPropagation(); openSport(sp.dataset.who, sp.dataset.k); }; });
     // sport: de 6 vorige dagen + vandaag als laatste tegel, vrije tekst
     const wkMon = new Date(t0); wkMon.setDate(t0.getDate() - 6);
     const DN = ['ZO', 'MA', 'DI', 'WO', 'DO', 'VR', 'ZA'];
@@ -3566,7 +3604,8 @@
     T('water-row', 'WATER', '', false, st.waterBad);
     T('litter-row', 'BAK', '', false, st.litterBad);
     const ln = (appState.groceries || []).filter(x => !x.done).length;
-    T('lists-btn', 'LIJST', ln ? String(ln) : '', false, false);
+    T('lists-btn', 'BOODS', ln ? String(ln) : '', false, false);
+    T('add-btn', 'TAAK', '', false, false);
   }
   // Achterstallig in huis = alleen de rode tegel (niet nog eens als taak)
   function renderNow(st) {
