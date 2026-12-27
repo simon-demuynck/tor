@@ -2,9 +2,9 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
   <meta name="theme-color" content="#000000">
-  <meta name="tor-version" content="2026-12-27-2100">
+  <meta name="tor-version" content="2026-12-27-2120">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>TOR</title>
@@ -977,6 +977,11 @@
     #task-list .task-item.late { background: var(--bad) !important; outline: 0 !important; }
     #task-list .task-item.late span { color: #fff !important; }
     #task-list .task-item.late .checkbox { border-color: #fff !important; }
+    /* taken boven de kalender; invulveld bovenaan de taken (blijft zichtbaar boven het toetsenbord) */
+    .main7 > section.rcol { order: 3 !important; }
+    .main7 > section.month { order: 4 !important; }
+    .main7 > section.rcol .tasks .task-add { order: -1; margin: 0 0 6px !important; }
+    #task-list .task-item { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   </style>
 </head>
 <body>
@@ -2176,11 +2181,19 @@
       box.innerHTML = '<div class="checkbox"></div>';
       box.onclick = (e) => { e.stopPropagation(); completeItem('todos', task.id); };
       const span = document.createElement('span'); span.textContent = String(task.title);
+      // lang drukken op de taak = verwijderen (TERUG maakt het ongedaan)
       let lpTimer = null, lpFired = false;
-      span.addEventListener('touchstart', () => { lpFired = false; lpTimer = setTimeout(() => { lpFired = true; deleteItem('todos', task.id); }, 700); }, { passive: true });
-      span.addEventListener('touchmove', () => clearTimeout(lpTimer), { passive: true });
-      span.addEventListener('touchend', () => clearTimeout(lpTimer));
-      span.addEventListener('contextmenu', (e) => e.preventDefault());
+      const lpStart = () => { lpFired = false; clearTimeout(lpTimer); lpTimer = setTimeout(() => { lpFired = true; if (navigator.vibrate) navigator.vibrate(30); deleteItem('todos', task.id); }, 650); };
+      const lpStop = () => clearTimeout(lpTimer);
+      div.addEventListener('touchstart', lpStart, { passive: true });
+      div.addEventListener('touchmove', lpStop, { passive: true });
+      div.addEventListener('touchend', lpStop);
+      div.addEventListener('touchcancel', lpStop);
+      div.addEventListener('mousedown', lpStart);
+      div.addEventListener('mouseup', lpStop);
+      div.addEventListener('mouseleave', lpStop);
+      div.addEventListener('contextmenu', (e) => e.preventDefault());
+      box.addEventListener('click', (e) => { if (lpFired) { e.stopImmediatePropagation(); lpFired = false; } }, true);
       span.onclick = (e) => { e.stopPropagation(); if (lpFired) { lpFired = false; return; } toggleHighlight(task.id); };
       div.appendChild(box); div.appendChild(span);
       nowGrid.appendChild(div);
