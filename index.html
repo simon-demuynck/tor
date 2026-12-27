@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#000000">
-  <meta name="tor-version" content="2026-12-27-2030">
+  <meta name="tor-version" content="2026-12-27-2100">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>TOR</title>
@@ -937,6 +937,46 @@
     /* timer in plaats van het tekeningetje zolang het toestel draait */
     .sg9 .srow.t-run .sl2 { display: none !important; }
     .sg9 .srow.t-run .sn { font-size: 15px !important; display: block !important; margin-top: 4px; }
+    /* ===== RUSTIG: minder kaders, minder schaduw, meer lucht ===== */
+    /* knoppen: geen witte kaders en schaduwen, alleen icoon + woord; kleur alleen als er iets is */
+    .sg9 .srow { border: 0 !important; box-shadow: none !important; background: #0e0e0e !important; border-radius: 0 !important; color: #9a9a9a !important; }
+    .sg9 .srow .bic { opacity: .85; }
+    .sg9 .srow .tw { color: #6a6a6a; font-size: 6px !important; }
+    .sg9 .srow.t-run { background: var(--blue) !important; color: #fff !important; }
+    .sg9 .srow.t-run .tw, .sg9 .srow.t-bad .tw { color: #fff; }
+    .sg9 .srow.t-bad, #water-row.t-bad, #litter-row.t-bad { background: var(--bad) !important; color: #fff !important; }
+    .sg9 .gsp { visibility: hidden; }
+    /* Tor-lijn dunner en grijs */
+    .main7 > .catzone2::after { height: 1px !important; background: #2a2a2a !important; }
+    /* kalender: geen dik kader of schaduw, fijne donkere lijnen, alleen vandaag omkaderd */
+    .main7 > section.month, .main7 > section.month * { box-shadow: none !important; }
+    .main7 > section.month { border: 0 !important; background: none !important; }
+    .m-head { border: 0 !important; background: none !important; color: #555 !important; }
+    .m-grid { gap: 2px !important; background: none !important; border: 0 !important; }
+    .mc { border: 0 !important; background: #0b0b0b !important; border-radius: 0; }
+    .mc.past { background: #070707 !important; opacity: .75; }
+    .mc.today { outline: 1px solid #f2f2f2 !important; outline-offset: -1px; background: #111 !important; }
+    .mc-top b { color: #777 !important; font-size: 8px !important; }
+    .mc.today .mc-top b { background: none !important; color: #f2f2f2 !important; }
+    .mc-ev { color: #9a9a9a !important; }
+    .mc-sp { border: 0 !important; border-radius: 0; }
+    .mc-sp.off, .mc-sp.open { background: none !important; color: transparent !important; }
+    .mc-sp.open { border: 1px dashed #333 !important; }
+    /* taken: rustiger lettertype, dunne vakjes, geen witte rand */
+    #task-list .task-item span { color: #d8d8d8; }
+    #task-list .task-item { min-height: 26px !important; }
+    #task-list .task-item .checkbox { border: 1.5px solid #666 !important; border-radius: 0 !important; width: 12px !important; height: 12px !important; background: none !important; }
+    #task-list .task-item.late { background: none !important; outline: 2px solid var(--bad) !important; outline-offset: -2px; }
+    #task-list .task-item.late span { color: #f2f2f2 !important; }
+    #task-list .task-item.late .checkbox { border-color: var(--bad) !important; }
+    .rcol .tasks, .rcol .task-add { border: 0 !important; box-shadow: none !important; }
+    .task-add-btn, .setup-btn-open, #settings-btn { box-shadow: none !important; border: 0 !important; background: #151515 !important; color: #aaa !important; border-radius: 0 !important; }
+    .wx-task { opacity: .55; }
+    .pg-name { color: #bbb !important; }
+    #task-list .task-item, .sg9 .srow, .mc, .mc-sp { border-radius: 0 !important; }
+    #task-list .task-item.late { background: var(--bad) !important; outline: 0 !important; }
+    #task-list .task-item.late span { color: #fff !important; }
+    #task-list .task-item.late .checkbox { border-color: #fff !important; }
   </style>
 </head>
 <body>
@@ -3655,6 +3695,8 @@
 </div>
 <div id="vt-pop" onclick="if(event.target===this)vtClose()"><div class="box" id="vt-box"></div></div>
 <script>
+// ---- altijd de nieuwste versie: service worker haalt de pagina telkens vers op ----
+if ('serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('sw.js').catch(() => {}); }
 // ---- automatisch updaten: kijkt of er een nieuwe versie op GitHub staat en herlaadt dan ----
 (function() {
   const mine = (document.querySelector('meta[name="tor-version"]') || {}).content || '';
