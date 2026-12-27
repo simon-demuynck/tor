@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#000000">
-  <meta name="tor-version" content="2026-12-27-1850">
+  <meta name="tor-version" content="2026-12-27-1900">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>TOR</title>
@@ -890,6 +890,10 @@
     .mc-sp em { font-style: normal; color: #555; }
     .mc-ov { position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 0 1px; background: rgba(61,139,255,.22); border-top: 1px solid rgba(61,139,255,.6); }
     .pg-open { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+    .mc-prev { position: relative; min-height: 0 !important; background: rgba(61,139,255,.16); border-bottom: 1px solid rgba(61,139,255,.6); padding: 1px 0 2px; overflow: hidden; }
+    .mc-prev i { position: absolute; right: 2px; top: 1px; font-style: normal; font-family: Roboto, Arial, sans-serif; font-size: 6.5px; color: #777; }
+    .mc-prev .mc-sp { font-size: 7.5px; line-height: 1.2; padding: 0 2px; }
+    .mc-prev .mc-sp b { font-size: 6px; }
   </style>
 </head>
 <body>
@@ -2203,6 +2207,13 @@
     const t0 = new Date(); t0.setHours(12, 0, 0, 0);
     const mon = new Date(t0); mon.setDate(t0.getDate() - ((t0.getDay() + 6) % 7));
     let h = '';
+    // vorige week: alleen de sport, in kleine blauwe vakjes
+    for (let n = -7; n < 0; n++) {
+      const d = new Date(mon); d.setDate(mon.getDate() + n);
+      const k = dayKey(d);
+      const spv = (w) => { let v = (sport[w] || {})[k] || ''; if (w === 'simon') { const a = vtSportLabel(d); if (a) v = a; } return v === '-' ? 'RUST' : v; };
+      h += `<div class="mc-prev"><i>${d.getDate()}</i><div class="mc-sp" data-who="janne" data-k="${k}"><b>J</b> ${esc(spv('janne')) || '<em>—</em>'}</div><div class="mc-sp" data-who="simon" data-k="${k}"><b>S</b> ${esc(spv('simon')) || '<em>—</em>'}</div></div>`;
+    }
     for (let n = 0; n < 14; n++) {
       const d = new Date(mon); d.setDate(mon.getDate() + n);
       const k = dayKey(d), diff = Math.round((d - t0) / 86400000);
