@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#000000">
-  <meta name="tor-version" content="2026-12-27-1900">
+  <meta name="tor-version" content="2026-12-27-2000">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>TOR</title>
@@ -894,6 +894,39 @@
     .mc-prev i { position: absolute; right: 2px; top: 1px; font-style: normal; font-family: Roboto, Arial, sans-serif; font-size: 6.5px; color: #777; }
     .mc-prev .mc-sp { font-size: 7.5px; line-height: 1.2; padding: 0 2px; }
     .mc-prev .mc-sp b { font-size: 6px; }
+    /* ===== past op elk scherm: niets scrollt, alles schaalt mee ===== */
+    html, body { height: 100%; overflow: hidden !important; }
+    .app.tx7 { height: 100dvh !important; min-height: 0 !important; overflow: hidden !important; }
+    .main7 { display: flex !important; flex-direction: column !important; height: 100dvh !important; overflow: hidden !important; padding: max(4px, env(safe-area-inset-top)) 10px max(6px, env(safe-area-inset-bottom)) !important; gap: 6px !important; grid-template-columns: none !important; scroll-snap-type: none !important; }
+    .main7 > * { grid-column: auto !important; grid-row: auto !important; width: auto !important; margin-left: 0 !important; margin-right: 0 !important; }
+    .main7 > .catzone2 { order: 1; flex: 0 0 auto !important; height: 92px !important; margin: 0 !important; }
+    .main7 > .catzone2 .pet { bottom: 0 !important; height: auto !important; }
+    .main7 > section.lcol { order: 2; flex: 0 0 auto !important; }
+    .main7 > section.rcol { order: 3; flex: 1 1 auto !important; min-height: 0 !important; display: flex !important; flex-direction: column; }
+    .main7 > section.rcol .tasks { flex: 1 1 auto; min-height: 0 !important; display: flex !important; flex-direction: column; height: auto !important; }
+    .main7 > section.rcol .task-list { flex: 1 1 auto; min-height: 0 !important; max-height: none !important; overflow-y: auto !important; }
+    .main7 > section.month { order: 4; flex: 0 0 35% !important; min-height: 0 !important; display: flex; flex-direction: column; margin: 0 !important; }
+    .main7 > section.month .m-grid { flex: 1 1 auto; min-height: 0; grid-template-rows: auto 1fr 1fr !important; grid-auto-rows: 1fr; }
+    .main7 > section.month .mc { min-height: 0 !important; overflow: hidden; }
+    .main7 > section.sportweek { display: none !important; }
+    /* ===== kalender boven de taken, 3 gelijke weken; één takenlijst ===== */
+    .main7 > section.month { order: 3 !important; flex: 0 0 44% !important; }
+    .main7 > section.rcol { order: 4 !important; }
+    .main7 > section.month .m-grid { grid-template-rows: repeat(3, minmax(0, 1fr)) !important; }
+    .mc-prev { display: none !important; }
+    .rcol .task-list > .tsec { display: none !important; }
+    .rcol .tasks { padding-top: 4px !important; }
+    .mc-sps { display: flex; flex-direction: column; gap: 1px; margin: 1px 1px 2px; }
+    .mc-sp { flex: none; min-width: 0; display: flex; align-items: center; gap: 3px; height: 13px; padding: 0 2px !important; font-size: 7px !important; line-height: 12px !important; white-space: nowrap; overflow: hidden; border: 1px solid #333; color: #777; }
+    .mc-sp b { font-family: 'Silkscreen', monospace; font-weight: 400; font-size: 6px !important; color: inherit !important; margin: 0 !important; flex: none; }
+    .mc-sp.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .mc-sp.rust { background: #333; border-color: #333; color: #bbb; }
+    .mc-sp.off { background: #111; border-color: #222; color: #444; }
+    .mc-sp.open { border-style: dashed; border-color: #555; color: #888; }
+    .mc-ov { display: none !important; }
+    .wx-task { position: fixed !important; top: max(8px, env(safe-area-inset-top)) !important; left: 12px !important; right: auto !important; z-index: 5; }
+    #daily-cell.done { display: none !important; }
+    #daily-cell { cursor: pointer; }
   </style>
 </head>
 <body>
@@ -963,8 +996,8 @@
 
         <div class="task-list" id="task-list">
           <div class="tsec">VANDAAG</div>
-          <div id="daily-cell" class="daily" ontouchstart="dailyPressStart(event)" ontouchend="dailyPressEnd(event)" ontouchcancel="dailyPressCancel()" onmousedown="dailyPressStart(event)" onmouseup="dailyPressEnd(event)" oncontextmenu="return false">
-            <i class="dstar">*</i><span id="daily-title"></span>
+          <div id="daily-cell" class="daily task-item late" onclick="completeDaily()">
+            <div class="check-hit"><div class="checkbox"></div></div><span id="daily-title"></span>
           </div>
           <div id="now-auto"></div>
           <div id="now-grid"></div>
@@ -1103,23 +1136,10 @@
   const docIdFor = (k) => k ? 't-' + keyHash(k) : 'gedeelde-status';
   let TOR_KEY = '';
   try { TOR_KEY = localStorage.getItem('torKey') || ''; } catch (e) {}
-  if (!TOR_KEY) {   // eerste keer: sleutel ophalen bij het script
-    try {
-      const u = localStorage.getItem('torAgendaUrl');
-      if (u) {
-        const ctl = new AbortController(); const tmo = setTimeout(() => ctl.abort(), 12000);
-        const r = await fetch(u, { signal: ctl.signal }); clearTimeout(tmo);
-        const d = await r.json();
-        if (d && typeof d.key === 'string' && d.key.trim().length >= 8) {
-          TOR_KEY = d.key.trim(); localStorage.setItem('torKey', TOR_KEY);
-          if (!localStorage.getItem('torMigrateFrom')) localStorage.setItem('torMigrateFrom', 'gedeelde-status');
-        }
-      }
-    } catch (e) {}
-  }
-  const DOC_ID = docIdFor(TOR_KEY);
+  let DOC_ID = docIdFor(TOR_KEY);
   let MIGRATE_FROM = null;
-  try { MIGRATE_FROM = localStorage.getItem('torMigrateFrom'); if (MIGRATE_FROM === DOC_ID) MIGRATE_FROM = null; } catch (e) {}
+  const calcMigrate = () => { try { MIGRATE_FROM = localStorage.getItem('torMigrateFrom'); if (MIGRATE_FROM === DOC_ID) MIGRATE_FROM = null; } catch (e) {} };
+  calcMigrate();
   let getDocFn = null, docFn = null;
 
   let db = null;
@@ -1127,7 +1147,24 @@
   let setDoc = null;
   let onSnapshot = null;
   let runTransaction = null;
-  if (firebaseConfig.projectId) {
+  // Firebase laden zonder het scherm op te houden: de app tekent eerst uit het geheugen van de telefoon
+  async function initFirebase() {
+    if (!TOR_KEY) {   // eerste keer: sleutel ophalen bij het script
+      try {
+        const u = localStorage.getItem('torAgendaUrl');
+        if (u) {
+          const ctl = new AbortController(); const tmo = setTimeout(() => ctl.abort(), 12000);
+          const r = await fetch(u, { signal: ctl.signal }); clearTimeout(tmo);
+          const d = await r.json();
+          if (d && typeof d.key === 'string' && d.key.trim().length >= 8) {
+            TOR_KEY = d.key.trim(); localStorage.setItem('torKey', TOR_KEY);
+            if (!localStorage.getItem('torMigrateFrom')) localStorage.setItem('torMigrateFrom', 'gedeelde-status');
+          }
+        }
+      } catch (e) {}
+      DOC_ID = docIdFor(TOR_KEY); calcMigrate();
+    }
+    if (!firebaseConfig.projectId) return;
     try {
       const [{ initializeApp }, fs] = await Promise.all([
         import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
@@ -1142,6 +1179,7 @@
       runTransaction = fs.runTransaction;
     } catch (e) {
       console.error("Firebase niet beschikbaar, app werkt lokaal:", e);
+      remoteReady = true;
     }
   }
 
@@ -1349,7 +1387,7 @@
   // Sync-regel: zolang de eerste stand van de server niet binnen is, schrijft deze telefoon NIETS
   // naar de server. Anders kan een telefoon die lang dicht was zijn oude stand over de nieuwe zetten.
   const STATE_DEFAULTS = JSON.parse(JSON.stringify(DEFAULT_STATE));
-  let remoteReady = !docRef;
+  let remoteReady = !firebaseConfig.projectId;   // pas klaar na de eerste serverstand
 
   // ===== SYNC MET SAMENVOEGEN (3-weg) =====
   // Elke telefoon onthoudt de laatst gekende serverstand ("basis"). Bij opslaan wordt alleen
@@ -1446,7 +1484,8 @@
     pushToServer();
   }
 
-  if (docRef) {
+  function startSync() {
+    if (!docRef) return;
     onSnapshot(docRef, { includeMetadataChanges: false }, (snapshot) => {
       const first = !remoteReady;
       if (snapshot.metadata && snapshot.metadata.hasPendingWrites) return;   // eigen schrijfactie, nog niet bevestigd
@@ -1556,19 +1595,19 @@
         if (r && r.id && t && !t.gid) { t.gid = r.id; t.gts = Date.now(); saveState(); }
       }).catch(() => {});
     }
-    if (type === 'todos' || type === 'groceries') queueAddNotice(type, title);
+    if (type === 'todos' || type === 'groceries' || type === 'house') queueAddNotice(type, title);
     saveState();
   }
 
   // Meerdere toevoegingen kort na elkaar = 1 melding
-  const addQueue = { todos: [], groceries: [] };
+  const addQueue = { todos: [], groceries: [], house: [] };
   let addTimer = null;
   function flushAdds() {
     clearTimeout(addTimer); addTimer = null;
-    ['todos', 'groceries'].forEach(t => {
+    ['todos', 'groceries', 'house'].forEach(t => {
       const list = addQueue[t];
       if (!list.length) return;
-      const label = t === 'todos' ? 'Taak' : 'Boodschap';
+      const label = t === 'todos' ? 'Taak' : t === 'house' ? 'Klus' : 'Boodschap';
       sendNotification(list.map(x => `+ ${label} '${x}'`).join('\n'), 'other', { title: formatUser() });
       addQueue[t] = [];
     });
@@ -1585,6 +1624,7 @@
     const t = (appState.todos || []).find(x => x.id === id);
     if (!t) return;
     t.hl = !t.hl;
+    if (t.hl) { t.hlAt = Date.now(); sendNotification(`❗ '${t.title}' is dringend`, 'other', { title: formatUser() }); } else delete t.hlAt;
     saveState();
   };
 
@@ -1654,8 +1694,8 @@
       saveState();
       return;
     }
-    const soort = type === 'house' ? '🔨 Klus' : type === 'gifts' ? '🎁 Cadeau' : '✅ Taak';
-    recordUndoAndNotify(`${item.title} AFGEVINKT`, `${soort} '${item.title}'`, 'other', { title: formatUser() }, [], googleAfter(type, item, 'completeTask'));
+    const soort = type === 'house' ? '🔨 Klus' : type === 'gifts' ? '' : '✅ Taak';
+    recordUndoAndNotify(`${item.title} AFGEVINKT`, soort ? `${soort} '${item.title}'` : null, 'other', { title: formatUser() }, [], googleAfter(type, item, 'completeTask'));
     saveState();
   };
 
@@ -1757,19 +1797,21 @@
   const LITTER_MAX_MS = 5 * 24 * 3600 * 1000;
   window.giveWater = function() {
     snapshotBeforeChange();
+    const wasLate = Date.now() - (appState.lastWatered || 0) > WATER_MAX_MS;
     appState.lastWatered = Date.now();
     appState.waterAlertSent = false;
     awardPoint('water');
-    recordUndoAndNotify(`WATER GERESET (+1)`, `💧 Water Tor`, 'other', { title: formatUser() });
+    recordUndoAndNotify('WATER GEGEVEN', wasLate ? `💧 Tor heeft weer water` : null, 'other', { title: formatUser() });
     saveState();
   };
 
   window.cleanLitter = function() {
     snapshotBeforeChange();
+    const wasLate = Date.now() - (appState.lastLitterCleaned || 0) > LITTER_MAX_MS;
     appState.lastLitterCleaned = Date.now();
     appState.litterAlertSent = false;
     awardPoint('litter');
-    recordUndoAndNotify(`KATTENBAK GERESET (+1)`, `🧹 Kattenbak`, 'other', { title: formatUser() });
+    recordUndoAndNotify('KATTENBAK VERSCHOOND', wasLate ? `🧹 Kattenbak is weer proper` : null, 'other', { title: formatUser() });
     saveState();
   };
 
@@ -1836,16 +1878,16 @@
     snapshotBeforeChange();
     if (type === 'wash') {
       awardPoint('wash');
-      appState.lastWashAt = Date.now();
-      recordUndoAndNotify('WAS GESTART', `🧺 Was gestart`, 'other', { title: formatUser() });
+      appState.lastWashAt = Date.now(); appState.washBy = activeUser;
+      recordUndoAndNotify('WAS GESTART', null);
     } else if (type === 'dry') {
       awardPoint('dry');
-      appState.lastDryAt = Date.now();
-      recordUndoAndNotify('DROOGKAST GESTART', `🌀 Droogkast gestart`, 'other', { title: formatUser() });
+      appState.lastDryAt = Date.now(); appState.dryBy = activeUser;
+      recordUndoAndNotify('DROOGKAST GESTART', null);
     } else if (type === 'fold') {
       appState.lastFoldAt = Date.now();
       awardPoint('fold');
-      recordUndoAndNotify('WAS GEPLOOID', `👕 Was geplooid`, 'other', { title: formatUser() });
+      recordUndoAndNotify('WAS GEPLOOID', `👕 Was is geplooid`, 'other', { title: formatUser() });
     }
     saveState();
   };
@@ -1854,12 +1896,9 @@
     snapshotBeforeChange();
     pendingLabel = type === 'run' ? 'AFWASMACHINE AANGEZET' : 'AFWASMACHINE UITGEHAALD';
     awardPoint('dish');
-    if (type === 'run') appState.lastDishRunAt = Date.now(); else appState.lastDishEmptyAt = Date.now();
-    if (type === 'run') {
-      recordUndoAndNotify('AFWASMACHINE GESTART (+1)', `🍽 Afwas aangezet`, 'other', { title: formatUser() });
-    } else {
-      recordUndoAndNotify('AFWASMACHINE UITGEHAALD (+1)', `🍽 Afwas uitgehaald`, 'other', { title: formatUser() });
-    }
+    if (type === 'run') { appState.lastDishRunAt = Date.now(); appState.dishBy = activeUser; } else appState.lastDishEmptyAt = Date.now();
+    if (type === 'run') recordUndoAndNotify('AFWASMACHINE GESTART', null);
+    else recordUndoAndNotify('AFWASMACHINE UITGEHAALD', `🍽 Afwas is uitgehaald`, 'other', { title: formatUser() });
     saveState();
   };
 
@@ -2076,13 +2115,14 @@
     grid.innerHTML = '';
     const nowGrid = document.getElementById('now-grid'); nowGrid.innerHTML = '';
     const allTodos = appState.todos || [];
-    const open = allTodos.filter(t => !t.done).slice().reverse();
+    const open = allTodos.filter(t => !t.done).slice().reverse()
+      .sort((a, b) => (b.hl ? 1 : 0) - (a.hl ? 1 : 0) || (b.hl && a.hl ? (b.hlAt || 0) - (a.hlAt || 0) : 0));
     const doneT = allTodos.filter(t => t.done).slice().reverse();
     const ordered = open.concat(doneT);
     ordered.forEach(task => {
       if (task.done) return;
       const div = document.createElement('div');
-      div.className = 'task-item' + (task.done ? ' done' : (taskIsRed(task) ? ' flash' : ''));
+      div.className = 'task-item' + (task.hl ? ' late' : '');
       const box = document.createElement('div'); box.className = 'check-hit';
       box.innerHTML = '<div class="checkbox"></div>';
       box.onclick = (e) => { e.stopPropagation(); completeItem('todos', task.id); };
@@ -2094,11 +2134,7 @@
       span.addEventListener('contextmenu', (e) => e.preventDefault());
       span.onclick = (e) => { e.stopPropagation(); if (lpFired) { lpFired = false; return; } toggleHighlight(task.id); };
       div.appendChild(box); div.appendChild(span);
-      const inNu = !task.done && (task.hl || taskIsRed(task));
-      if (inNu && !task.nuSince) task.nuSince = getTodayString();
-      if (!inNu && task.nuSince) delete task.nuSince;
-      if (inNu && task.nuSince < getTodayString()) div.classList.add('late');
-      (inNu ? nowGrid : grid).appendChild(div);
+      nowGrid.appendChild(div);
     });
     scroller.scrollTop = keepScroll;
     const doneToday = (appState.doneLog || {})[getTodayString()] || 0;
@@ -2207,24 +2243,18 @@
     const t0 = new Date(); t0.setHours(12, 0, 0, 0);
     const mon = new Date(t0); mon.setDate(t0.getDate() - ((t0.getDay() + 6) % 7));
     let h = '';
-    // vorige week: alleen de sport, in kleine blauwe vakjes
-    for (let n = -7; n < 0; n++) {
-      const d = new Date(mon); d.setDate(mon.getDate() + n);
-      const k = dayKey(d);
-      const spv = (w) => { let v = (sport[w] || {})[k] || ''; if (w === 'simon') { const a = vtSportLabel(d); if (a) v = a; } return v === '-' ? 'RUST' : v; };
-      h += `<div class="mc-prev"><i>${d.getDate()}</i><div class="mc-sp" data-who="janne" data-k="${k}"><b>J</b> ${esc(spv('janne')) || '<em>—</em>'}</div><div class="mc-sp" data-who="simon" data-k="${k}"><b>S</b> ${esc(spv('simon')) || '<em>—</em>'}</div></div>`;
-    }
-    for (let n = 0; n < 14; n++) {
+    for (let n = -7; n < 14; n++) {
       const d = new Date(mon); d.setDate(mon.getDate() + n);
       const k = dayKey(d), diff = Math.round((d - t0) / 86400000);
       const s = (w) => { const v = (sport[w] || {})[k] || ''; return `<i class="ms${v && v !== '-' ? ' on' : ''}${v === '-' ? ' rust' : ''}${!v && diff < 0 ? ' leeg' : ''}" data-who="${w}" data-k="${k}">${w === 'janne' ? 'J' : 'S'}</i>`; };
       const ag = agendaOn(d), wj = werk('janne', d), ws = werk('simon', d);
       const lines = [...String(ag || '').split('\u0001'), wj && 'J: ' + wj, ws && 'S: ' + ws].filter(Boolean);
       const spv = (w) => { let v = (sport[w] || {})[k] || ''; if (w === 'simon') { const a = vtSportLabel(d); if (a) v = a; } return v === '-' ? 'RUST' : v; };
-      const spl = `<div class="mc-sp" data-who="janne" data-k="${k}"><b>J</b> ${esc(spv('janne')) || '<em>—</em>'}</div><div class="mc-sp" data-who="simon" data-k="${k}"><b>S</b> ${esc(spv('simon')) || '<em>—</em>'}</div>`;
+      const chip = (w, L) => { const v = spv(w); const cls = v === 'RUST' ? 'rust' : v ? 'on' : (diff < 0 ? 'off' : 'open'); return `<div class="mc-sp ${cls}" data-who="${w}" data-k="${k}"><b>${L}</b>${v ? esc(v) : ''}</div>`; };
+      const spl = diff <= 0 ? `<div class="mc-sps">${activeUser === 'janne' ? chip('janne', 'J') : chip('simon', 'S')}</div>` : '';
       h += `<div class="mc${diff === 0 ? ' today' : ''}${diff < 0 ? ' past' : ''}${d.getDate() === 1 ? ' m1' : ''}">
         <div class="mc-top"><b>${d.getDate()}${d.getDate() === 1 ? ' ' + d.toLocaleDateString('nl-BE', { month: 'short' }).replace('.', '').toUpperCase() : ''}</b></div>
-        ${diff < 0 ? spl : lines.map(l => `<div class="mc-ev">${esc(l)}</div>`).join('')}${diff === 0 ? `<div class="mc-ov">${spl}</div>` : ''}</div>`;
+        ${spl}${lines.map(l => `<div class="mc-ev">${esc(l)}</div>`).join('')}</div>`;
     }
     g.innerHTML = h;
     g.querySelectorAll('.mc-sp').forEach(el => el.onclick = (e) => { e.stopPropagation(); if (el.dataset.who === 'simon' && vtDS()) openFitness(e); else openSport(el.dataset.who, el.dataset.k); });
@@ -2288,6 +2318,7 @@
     body.querySelectorAll('.c-sp').forEach(el => el.onclick = (e) => { e.stopPropagation(); openSport(el.dataset.who, el.dataset.k); });
   }
 
+  try { const c = JSON.parse(localStorage.getItem('torAgendaCache') || 'null'); if (c) { CAL_EV = c.events || null; CAL_JS = c; } } catch (e) {}
   async function loadAgenda() {
     if (!AGENDA_URL) { renderAgenda(null); renderJS(null); return; }
     try {
@@ -2309,6 +2340,7 @@
       localStorage.setItem('torAgendaJS', JSON.stringify(js));
       renderJS(js);
       reconcileGoogleTasks(data.tasks);
+      try { localStorage.setItem('torAgendaCache', JSON.stringify({ events: data.events, vrtList: data.vrtList, simonList: data.simonList })); } catch (e) {}
       if (data && Array.isArray(data.dagschema)) { try { localStorage.setItem('torDagschema', JSON.stringify(data.dagschema)); } catch (e) {} }
       // sleutel veranderd in de agenda? -> naar de nieuwe plek verhuizen (gegevens gaan mee)
       if (data && typeof data.key === 'string' && data.key.trim().length >= 8 && data.key.trim() !== TOR_KEY) {
@@ -3522,6 +3554,7 @@
   renderAll();
   checkSunnyWeather();
   loadAgenda();
+  initFirebase().then(() => { startSync(); if (docRef && remoteReady) pushToServer(); });
 
   // --- INSTELLEN (lokaal per telefoon): ntfy-kanalen + agenda-link ---
   window.openSetup = function() {
