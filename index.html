@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
   <meta name="theme-color" content="#000000">
-  <meta name="tor-version" content="2026-12-27-2250">
+  <meta name="tor-version" content="2026-12-28-0845">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>TOR</title>
@@ -1065,6 +1065,15 @@
     #tcols .task-item { height: 19px !important; min-height: 19px !important; flex: none; cursor: pointer; }
     #tcols .task-item span { white-space: nowrap !important; overflow: hidden !important; text-overflow: clip !important; min-width: 0; }
     #now-auto, #now-grid, #todo-grid { display: none !important; }
+    .main7 > .catzone2 { height: 108px !important; padding-top: 14px; }
+    /* derde kolom: persoonlijke taken */
+    #tcols .tcl:nth-child(2) { overflow-y: auto; }
+    #tcols .tcl:last-child { border-left: 2px solid #f2f2f2; padding-left: 5px; }
+    .pers-hd { font-size: 7px; letter-spacing: 1px; color: #8a8a8a; height: 12px; flex: none; }
+    #task-add.open .add-samen, #task-add.open .add-mij { width: auto !important; padding: 0 10px; font-size: 10px; }
+    /* sport van beide: Janne geel, Simon blauw */
+    .mc-sp.on[data-who="janne"] { background: #f2b705 !important; border-color: #f2b705 !important; color: #000 !important; }
+    .mc-sp.on[data-who="simon"] { background: var(--blue) !important; border-color: var(--blue) !important; color: #fff !important; }
   </style>
 </head>
 <body>
@@ -1148,7 +1157,8 @@
         <div id="tasks-more" class="tasks-more"></div>
         <form id="task-add" class="task-add" onsubmit="addTodoInline(event)">
           <input id="task-input" class="task-input" placeholder="+ TAAK" autocomplete="off" enterkeyhint="done">
-          <button type="submit" class="task-add-btn">+</button>
+          <button type="submit" class="task-add-btn add-samen">SAMEN</button>
+          <button type="button" class="task-add-btn add-mij" onclick="addPersonalInline()">MIJ</button>
           <button type="button" class="task-add-btn" onclick="closeAdd()">✕</button>
         </form>
         <span id="sync-state" class="sync-state"></span>
@@ -1392,7 +1402,7 @@
   };
 
   const weeklyTasks = {
-    0: { get title() { return isoWeek(new Date()).num % 2 ? 'KOFFIEZET KUISEN' : 'BED VERVERSEN'; }, icon: pixelIcons.bed },
+    0: { get title() { return ['BED VERVERSEN', 'KOFFIEZET KUISEN', 'FRIGO UITKUISEN'][(((Math.floor((Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) - Date.UTC(2026, 11, 27)) / 6048e5)) % 3) + 3) % 3]; }, icon: pixelIcons.bed },   // zondag: om de 3 weken
     1: { title: 'PLANTEN WATER GEVEN', icon: pixelIcons.plant },
     2: { title: 'STOFZUIGEN', icon: pixelIcons.vacuum },
     3: { title: 'VUILNIS BUITEN', icon: pixelIcons.trash },
@@ -1778,8 +1788,47 @@
     if (daily && !daily.classList.contains('done') && daily.style.display !== 'none' && (document.getElementById('daily-title') || {}).textContent) items.push(daily);
     items.push(...nowGrid.querySelectorAll('.task-item'));
     const ROW = 21, n = Math.max(1, Math.floor((wrap.clientHeight || list.clientHeight || 200) / ROW));
-    items.forEach((it, i) => cols[Math.min(2, Math.floor(i / n))].appendChild(it));
+    items.forEach((it, i) => cols[Math.min(1, Math.floor(i / n))].appendChild(it));
+    renderPersonal(cols[2]);
   }
+  // ---- persoonlijke taken: alleen zichtbaar op de telefoon van die persoon, geen meldingen ----
+  function myList() { appState.personal = appState.personal || {}; const k = activeUser === 'janne' ? 'janne' : 'simon'; appState.personal[k] = appState.personal[k] || []; return appState.personal[k]; }
+  function renderPersonal(col) {
+    if (!col) return;
+    const L = ((appState.personal || {})[activeUser === 'janne' ? 'janne' : 'simon'] || []).filter(t => !t.done)
+      .slice().sort((a, b) => (b.hl ? 1 : 0) - (a.hl ? 1 : 0) || (b.hl && a.hl ? (b.hlAt || 0) - (a.hlAt || 0) : (b.created || 0) - (a.created || 0)));
+    const hd = document.createElement('div'); hd.className = 'pers-hd'; hd.textContent = (activeUser === 'janne' ? 'JANNE' : 'SIMON') + ' ALLEEN'; col.appendChild(hd);
+    L.forEach(task => {
+      const div = document.createElement('div'); div.className = 'task-item pers' + (task.hl ? ' late' : '');
+      const box = document.createElement('div'); box.className = 'check-hit'; box.innerHTML = '<div class="checkbox"></div>';
+      box.onclick = (e) => { e.stopPropagation(); persDo(task.id, 'done'); };
+      const span = document.createElement('span'); span.textContent = String(task.title);
+      let lp = null, fired = false;
+      const st = () => { fired = false; clearTimeout(lp); lp = setTimeout(() => { fired = true; if (navigator.vibrate) navigator.vibrate(30); persDo(task.id, 'del'); }, 650); }, sp = () => clearTimeout(lp);
+      ['touchstart', 'mousedown'].forEach(ev => div.addEventListener(ev, st, { passive: true }));
+      ['touchmove', 'touchend', 'touchcancel', 'mouseup', 'mouseleave'].forEach(ev => div.addEventListener(ev, sp, { passive: true }));
+      div.addEventListener('contextmenu', (e) => e.preventDefault());
+      div.onclick = () => { if (fired) { fired = false; return; } persDo(task.id, 'red'); };
+      div.appendChild(box); div.appendChild(span); col.appendChild(div);
+    });
+  }
+  window.persDo = function(id, what) {
+    const L = myList(), i = L.findIndex(t => t.id === id); if (i < 0) return;
+    snapshotBeforeChange();
+    const t = L[i];
+    if (what === 'done') { L.splice(i, 1); recordUndoAndNotify(`${t.title} AFGEVINKT`, null); }
+    else if (what === 'del') { L.splice(i, 1); recordUndoAndNotify(`${t.title} VERWIJDERD`, null); }
+    else { t.hl = !t.hl; if (t.hl) t.hlAt = Date.now(); else delete t.hlAt; }
+    saveState(); renderAll();
+  };
+  window.addPersonalInline = function() {
+    const input = document.getElementById('task-input'); const title = input.value.trim().toUpperCase();
+    if (!title) { closeAdd(); return; }
+    snapshotBeforeChange();
+    myList().push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title, created: Date.now() });
+    recordUndoAndNotify(`${title} (ALLEEN JIJ)`, null);
+    input.value = ''; saveState(); renderAll(); closeAdd();
+  };
   window.addEventListener('resize', () => { try { layoutTaskCols(); } catch (e) {} });
   window.addTodoInline = function(e) {
     e.preventDefault();
@@ -2415,14 +2464,14 @@
       const lines = [...String(ag || '').split('\u0001'), wj && 'J: ' + wj, ws && 'S: ' + ws].filter(Boolean);
       const spv = (w) => { let v = (sport[w] || {})[k] || ''; if (w === 'simon') { const a = vtSportLabel(d); if (a) v = a; } return v === '-' ? 'RUST' : v; };
       const chip = (w, L) => { const v0 = spv(w), v = v0 === 'RUST' ? '' : v0; const cls = v ? 'on' : (diff < 0 ? 'off' : 'open'); return `<div class="mc-sp ${cls}" data-who="${w}" data-k="${k}"><b>${L}</b>${v ? esc(v) : ''}</div>`; };
-      const spl = diff <= 0 ? `<div class="mc-sps">${activeUser === 'janne' ? chip('janne', 'J') : chip('simon', 'S')}</div>` : '';
+      const spl = diff <= 0 ? `<div class="mc-sps">${chip('janne', 'J')}${chip('simon', 'S')}</div>` : '';
       const meSp = (() => { const v = spv(activeUser === 'janne' ? 'janne' : 'simon'); return v && v !== 'RUST'; })();
-      h += `<div class="mc${diff === 0 ? ' today' : ''}${diff < 0 ? ' past' : ''}${d.getDate() === 1 ? ' m1' : ''}${meSp && diff <= 0 ? ' sported' : ''}">
+      h += `<div class="mc${diff === 0 ? ' today' : ''}${diff < 0 ? ' past' : ''}${d.getDate() === 1 ? ' m1' : ''}">
         <div class="mc-top"><b>${d.getDate()}${d.getDate() === 1 ? ' ' + d.toLocaleDateString('nl-BE', { month: 'short' }).replace('.', '').toUpperCase() : ''}</b></div>
         ${spl}${lines.map(l => `<div class="mc-ev">${esc(l)}</div>`).join('')}</div>`;
     }
     g.innerHTML = h;
-    g.querySelectorAll('.mc').forEach(el => { const sp = el.querySelector('.mc-sp'); if (!sp) return; el.style.cursor = 'pointer'; el.onclick = (e) => { e.stopPropagation(); openSport(sp.dataset.who, sp.dataset.k); }; });
+    g.querySelectorAll('.mc').forEach(el => { const me = el.querySelector('.mc-sp[data-who="' + (activeUser === 'janne' ? 'janne' : 'simon') + '"]'); if (!me) return; el.style.cursor = 'pointer'; el.onclick = (e) => { e.stopPropagation(); const sp = e.target.closest('.mc-sp') || me; openSport(sp.dataset.who, sp.dataset.k); }; });
     // sport: de 6 vorige dagen + vandaag als laatste tegel, vrije tekst
     const wkMon = new Date(t0); wkMon.setDate(t0.getDate() - 6);
     const DN = ['ZO', 'MA', 'DI', 'WO', 'DO', 'VR', 'ZA'];
