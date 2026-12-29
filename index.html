@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
   <meta name="theme-color" content="#000000">
-  <meta name="tor-version" content="2026-12-28-0845">
+  <meta name="tor-version" content="2026-12-29-1035">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>TOR</title>
@@ -1074,6 +1074,31 @@
     /* sport van beide: Janne geel, Simon blauw */
     .mc-sp.on[data-who="janne"] { background: #f2b705 !important; border-color: #f2b705 !important; color: #000 !important; }
     .mc-sp.on[data-who="simon"] { background: var(--blue) !important; border-color: var(--blue) !important; color: #fff !important; }
+    /* schema simon: alles op één scherm */
+    #vt-dag { padding: 4px 6px 6px !important; overflow: hidden !important; display: flex !important; flex-direction: column; }
+    .vn-h { font-size: 9px; letter-spacing: 1px; color: #f2f2f2; padding: 2px 0 3px; border-bottom: 3px solid #f2f2f2; margin-bottom: 2px; flex: none; }
+    .vn-today { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-bottom: 6px; border-bottom: 3px solid #f2f2f2; }
+    .vn-r { display: flex; align-items: center; gap: 6px; height: 17px; font-size: 9px; color: #f2f2f2; white-space: nowrap; overflow: hidden; cursor: pointer; }
+    .vn-r i { flex: none; width: 10px; height: 10px; background: #1a1a1a; }
+    .vn-r.dn i { background: var(--blue); }
+    .vn-r em { flex: none; width: 34px; font-style: normal; }
+    .vn-r span { overflow: hidden; }
+    .vn-g { width: 100%; border-collapse: separate !important; border-spacing: 2px !important; table-layout: fixed; flex: none; margin: 0 -2px; width: calc(100% + 4px); }
+    .vn-g th, .vn-g td { padding: 0 !important; border: 0 !important; height: 12px; font-size: 7px; text-align: center; font-weight: normal; color: #8a8a8a; }
+    .vn-g th.cw { color: #000; background: #f2f2f2; }
+    .vn-g .vn-l { width: 92px; text-align: left; color: #f2f2f2; white-space: nowrap; overflow: hidden; font-size: 7px; }
+    .vn-g thead th.vn-l { color: #f2f2f2; font-size: 8px; letter-spacing: 1px; padding-top: 5px; }
+    .vn-g td.z, .vn-g td.b { cursor: pointer; }
+    .vn-g td i { display: block; width: 100%; height: 100%; }
+    .vn-g td.z i { background: #1a1a1a; }
+    .vn-g td.b i { background: var(--blue); }
+    .vn-g tr.gs td { border-top: 0; padding-top: 0; }
+    .vn-leg { flex: none; font-size: 7px; color: #8a8a8a; padding-top: 5px; display: flex; align-items: center; gap: 5px; }
+    .vn-leg i { width: 9px; height: 9px; background: var(--blue); flex: none; }
+    .vn-today { flex: none !important; max-height: 50%; }
+    .vn-mk { position: relative; height: 3px; flex: none; margin-bottom: 2px; }
+    .vn-mk i { position: absolute; top: 0; height: 3px; background: #f2f2f2; }
+    #vn-heat { flex: 1 1 auto; min-height: 0; width: 100%; display: block; }
   </style>
 </head>
 <body>
@@ -1404,11 +1429,11 @@
   const weeklyTasks = {
     0: { get title() { return ['BED VERVERSEN', 'KOFFIEZET KUISEN', 'FRIGO UITKUISEN'][(((Math.floor((Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) - Date.UTC(2026, 11, 27)) / 6048e5)) % 3) + 3) % 3]; }, icon: pixelIcons.bed },   // zondag: om de 3 weken
     1: { title: 'PLANTEN WATER GEVEN', icon: pixelIcons.plant },
-    2: { title: 'STOFZUIGEN', icon: pixelIcons.vacuum },
-    3: { title: 'VUILNIS BUITEN', icon: pixelIcons.trash },
-    4: { title: 'OPRUIMEN', icon: pixelIcons.broom },
-    5: { title: 'BOODSCH. BESTEL', icon: pixelIcons.computer },
-    6: { title: 'BOODSCH. AFHAAL', icon: pixelIcons.cart }
+    2: { title: '', icon: pixelIcons.plant },            // dinsdag: geen dagtaak
+    3: { title: 'HUIS + VUILNIS', icon: pixelIcons.broom },
+    4: { title: '', icon: pixelIcons.plant },            // donderdag: geen dagtaak
+    5: { title: 'BOODSCHAPPEN', icon: pixelIcons.cart },
+    6: { title: '', icon: pixelIcons.vacuum }   // zaterdag: vrije namiddag
   };
 
   function getTodayString() {
@@ -2190,7 +2215,7 @@
       if (appState.dailyDate && !appState.dailyDone) {
         const missed = weeklyTasks[new Date(appState.dailyDate + 'T12:00').getDay()];
         appState.todos = appState.todos || [];
-        if (missed && !appState.todos.some(t => t.late && t.title === missed.title)) {
+        if (missed && missed.title && !appState.todos.some(t => t.late && t.title === missed.title)) {
           appState.todos.push({ id: String(Date.now()), title: missed.title, created: Date.now(), late: true });
         }
       }
@@ -2305,11 +2330,13 @@
   }
 
   function renderAll() {
+    if (activeUser === 'simon' && appState.ventoux && appState.ventoux.wv !== 2) vtS();
     checkCatAndDeadlines();
     renderSport();
 
     const todayTask = weeklyTasks[new Date().getDay()];
     document.getElementById('daily-title').innerText = todayTask.title;
+    document.getElementById('daily-cell').style.display = todayTask.title ? '' : 'none';
     document.getElementById('daily-cell').classList.toggle('done', !!appState.dailyDone);
 
     // Taken: 1 kolom, nieuwste eerst, scrollbaar. Vakje = afvinken, tekst = markeren, tekst lang indrukken = verwijderen.
@@ -2736,9 +2763,9 @@
   // Tor aaien (tik op Tor). Te veel aaien = boos.
 
   // ===== Ventoux-schema Simon (16 dec 2026 - 8 mei 2027) =====
-  const VT_PLAN = {"0": {"f": "Start", "s": {"diZ": "Hub installeren + spin-down, 60 min Z2 (< 145 bpm) + krachttechniek (licht)", "za": "2 u buiten Z2 (< 145 bpm)", "zo": "rust of 30–45 min Z1 (< 130 bpm)"}}, "1": {"f": "Basis 1", "s": {"test": "Ma 21 dec: ramptest op de Hub (~45 min)", "diZ": "Z2 60 min + kracht", "K2": "Do: tempo 3×8 min", "B": "kracht B (3×10)", "za": "lange rit 2 u"}}, "2": {"f": "Basis 1", "s": {"C": "kracht C (bovenlichaam 1)", "diZ": "Z2 60 min op 140–150 W", "A": "kracht A in de gym (squat 3×10)", "K1": "tempo 3×10 min op 165–185 W, 4 min rustig ertussen (75 min)", "D": "kracht D (bovenlichaam 2)", "K2": "sweet spot 3×8 min op 190–200 W (70 min)", "B": "kracht B thuis, na de Z2 (RDL 3×10)", "za": "lange rit 2,5 u buiten, Z2 < 145 bpm", "zo": "Z2 60 min of 30 min rustig lopen"}}, "3": {"f": "Basis 1", "s": {"C": "kracht C", "diZ": "Z2 60–75 min op 140–150 W", "A": "kracht A in de gym (squat 3×8)", "K1": "sweet spot 3×10 min op 190–200 W (75 min)", "D": "kracht D", "K2": "lage cadans 3×6 min op 185–198 W, 60–65 rpm (70 min)", "B": "kracht B thuis, na de Z2 (RDL 3×8)", "za": "lange rit 2,5 u buiten, Z2", "zo": "Z2 60 min of 30 min rustig lopen"}}, "4": {"f": "Herstel en test", "s": {"C": "kracht C", "diZ": "Z2 60 min op 140 W", "A": "kracht A in de gym", "test": "ramptest (spin-down vooraf), stuur me het resultaat", "za": "Z2 90 min buiten", "zo": "Z2 45 min of rust", "B": "kracht B", "D": "kracht D"}}, "5": {"f": "Basis 2", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 4×6)", "K1": "sweet spot 3×12 min (88–94% FTP) (80 min)", "D": "kracht D", "K2": "tempo 2×20 min (76–87% FTP) (80 min)", "B": "kracht B thuis, na de Z2 (RDL 4×6)", "za": "lange rit 2,5–3 u buiten, Z2", "zo": "Z2 60 min of 30 min rustig lopen"}}, "6": {"f": "Basis 2", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 4×6)", "K1": "sweet spot 3×15 min (88–94% FTP) (90 min)", "D": "kracht D", "K2": "lage cadans 4×8 min (85–92% FTP, 60–65 rpm) (80 min)", "B": "kracht B thuis, na de Z2 (RDL 4×6)", "za": "lange rit 3 u buiten, Z2", "zo": "Z2 60 min of 30 min rustig lopen"}}, "7": {"f": "Basis 2", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 4×6)", "K1": "VO2max 5×3 min (106–115% FTP), 3 min rustig ertussen (65 min)", "D": "kracht D", "K2": "sweet spot 2×20 min (88–94% FTP) (80 min)", "B": "kracht B thuis, na de Z2 (RDL 4×6)", "za": "lange rit 3 u buiten, Z2", "zo": "Z2 90 min of 30 min rustig lopen"}}, "8": {"f": "Herstel en test", "s": {"C": "kracht C", "diZ": "Z2 60 min", "A": "kracht A in de gym", "test": "ramptest, stuur me het resultaat", "za": "Z2 1,5–2 u buiten", "zo": "Z2 45 min of rust", "B": "kracht B", "D": "kracht D"}}, "9": {"f": "Opbouw 1", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 4×5, zwaar)", "K1": "drempel 4×10 min (95–100% FTP), 5 min rustig ertussen (80 min)", "K2": "sweet spot 3×20 min (88–94% FTP) (90 min)", "B": "kracht B thuis, na de Z2 (RDL 4×5)", "za": "lange rit 3 u buiten, elke heuvel op drempel", "zo": "Z2 90 min", "D": "kracht D"}}, "10": {"f": "Opbouw 1", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 4×4–5)", "K1": "VO2max 5×4 min (106–115% FTP) (70 min)", "K2": "drempel 3×12 min (95–100% FTP) (80 min)", "B": "kracht B thuis, na de Z2 (RDL 4×4–5)", "za": "lange rit 3,5 u buiten, Z2", "zo": "Z2 90 min", "D": "kracht D"}}, "11": {"f": "Opbouw 1", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 4×4)", "K1": "VO2max 6×4 min (106–115% FTP) (75 min)", "K2": "drempel 3×15 min (95–100% FTP) (90 min)", "B": "kracht B thuis, na de Z2 (RDL 4×4)", "za": "lange rit 3,5 u buiten met 2×20 min tempo", "zo": "Z2 90 min", "D": "kracht D"}}, "12": {"f": "Herstel en test", "s": {"C": "kracht C", "diZ": "Z2 60 min", "A": "kracht A in de gym", "test": "ramptest, stuur me het resultaat", "za": "Z2 2 u buiten", "zo": "Z2 60 min", "B": "kracht B", "D": "kracht D"}}, "13": {"f": "Opbouw 2", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 3×5, split squat 2×8)", "K1": "over-unders 3×12 min (2 min 105% / 1 min 90%) (75 min)", "K2": "drempel 2×20 min (95–100% FTP) (80 min)", "za": "lange rit 3,5 u buiten, heuvels op drempel", "zo": "Z2 90 min", "B": "kracht B thuis, na de Z2 (RDL 2×5)", "D": "kracht D"}}, "14": {"f": "Opbouw 2", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 3×5)", "K1": "drempel 3×20 min (95–100% FTP) (100 min)", "K2": "lage cadans 3×15 min (85–92% FTP, 60–65 rpm) (90 min)", "za": "lange rit 4 u buiten, Z2", "zo": "Z2 90 min", "B": "kracht B thuis, na de Z2 (RDL 2×5)", "D": "kracht D"}}, "15": {"f": "Opbouw 2", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 3×4)", "K1": "VO2max 5×5 min (106–112% FTP) (80 min)", "K2": "Ventoux-simulatie 60 min op 90–93% FTP (90 min)", "za": "lange rit 4–4,5 u buiten (Pasen)", "zo": "Z2 90 min", "B": "kracht B thuis, na de Z2 (RDL 2×5)", "D": "kracht D"}}, "16": {"f": "Herstel en laatste test", "s": {"C": "kracht C", "diZ": "Z2 60 min", "A": "kracht A in de gym", "test": "laatste ramptest, daarna leggen we je klimvermogen vast", "za": "Z2 2 u buiten", "zo": "Z2 75 min", "B": "kracht B", "D": "kracht D"}}, "17": {"f": "Specifiek", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 3×4)", "K1": "Ventoux-simulatie 75 min op klimvermogen (100 min)", "K2": "2×30 min op klimvermogen, 10 min rustig ertussen (100 min)", "za": "heuvelrit 4 u (Ardennen), klimmen op klimvermogen", "zo": "Z2 90 min", "B": "kracht B thuis, na de Z2 (RDL 2×5)", "D": "kracht D"}}, "18": {"f": "Specifiek", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 2×4)", "K1": "Ventoux-simulatie 90 min op klimvermogen, eten en drinken zoals op de dag (zwaarste sessie; avondeten om 17:45)", "K2": "drempel 3×20 min (95–100% FTP) (100 min)", "za": "heuvelweekend dag 1, 3–4 u", "zo": "heuvelweekend dag 2, 2–3 u rustig", "B": "kracht B thuis, na de Z2 (RDL 2×4)", "D": "kracht D"}}, "19": {"f": "Taper", "s": {"diZ": "Z2 60 min", "A": "kracht A (squat 2×3), in de gym", "C": "kracht C", "K1": "3×15 min op klimvermogen (80 min)", "K2": "VO2max 4×3 min (60 min)", "za": "Z2 2 u buiten", "zo": "Z2 60 min", "B": "kracht B", "D": "kracht D"}}, "20": {"f": "Klimweek", "s": {"K1": "Di: 3×5 min op klimvermogen (50 min)", "K2": "Do: 45 min rustig met 3×1 min hard · Vr: 30–40 min losrijden met 2×30 s", "za": "Za 8 mei: de Ventoux vanuit Bédoin (ontbijt 2,5–3 u voor de start)"}}};
-  const VT_W1 = new Date(2026, 11, 21);   // maandag week 1
-  const VT_N = 21;                         // week 0 t.e.m. 20
+  const VT_PLAN = {"0": {"f": "Start", "s": {"diZ": "Hub installeren + spin-down, 60 min Z2 (< 145 bpm) + krachttechniek (licht)", "za": "2 u buiten Z2 (< 145 bpm)", "zo": "rust of 30–45 min Z1 (< 130 bpm)"}}, "1": {"f": "Basis 1", "s": {"test": "Ma 4 jan: ramptest op de Hub (~45 min)", "diZ": "Z2 60 min + kracht", "K2": "Do: tempo 3×8 min", "B": "kracht B (3×10)", "za": "lange rit 2 u"}}, "2": {"f": "Basis 1", "s": {"C": "kracht C (bovenlichaam 1)", "diZ": "Z2 60 min op 140–150 W", "A": "kracht A in de gym (squat 3×10)", "K1": "tempo 3×10 min op 165–185 W, 4 min rustig ertussen (75 min)", "D": "kracht D (bovenlichaam 2)", "K2": "sweet spot 3×8 min op 190–200 W (70 min)", "B": "kracht B thuis, na de Z2 (RDL 3×10)", "za": "lange rit 2,5 u buiten, Z2 < 145 bpm", "zo": "Z2 60 min of 30 min rustig lopen"}}, "3": {"f": "Herstel en test", "s": {"C": "kracht C", "diZ": "Z2 60 min op 140 W", "A": "kracht A in de gym", "test": "ramptest (spin-down vooraf), stuur me het resultaat", "za": "Z2 90 min buiten", "zo": "Z2 45 min of rust", "B": "kracht B", "D": "kracht D"}}, "4": {"f": "Basis 2", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 4×6)", "K1": "sweet spot 3×12 min (88–94% FTP) (80 min)", "D": "kracht D", "K2": "tempo 2×20 min (76–87% FTP) (80 min)", "B": "kracht B thuis, na de Z2 (RDL 4×6)", "za": "lange rit 2,5–3 u buiten, Z2", "zo": "Z2 60 min of 30 min rustig lopen"}}, "5": {"f": "Basis 2", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 4×6)", "K1": "VO2max 5×3 min (106–115% FTP), 3 min rustig ertussen (65 min)", "D": "kracht D", "K2": "sweet spot 2×20 min (88–94% FTP) (80 min)", "B": "kracht B thuis, na de Z2 (RDL 4×6)", "za": "lange rit 3 u buiten, Z2", "zo": "Z2 90 min of 30 min rustig lopen"}}, "6": {"f": "Herstel en test", "s": {"C": "kracht C", "diZ": "Z2 60 min", "A": "kracht A in de gym", "test": "ramptest, stuur me het resultaat", "za": "Z2 1,5–2 u buiten", "zo": "Z2 45 min of rust", "B": "kracht B", "D": "kracht D"}}, "7": {"f": "Opbouw 1", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 4×5, zwaar)", "K1": "drempel 4×10 min (95–100% FTP), 5 min rustig ertussen (80 min)", "K2": "sweet spot 3×20 min (88–94% FTP) (90 min)", "B": "kracht B thuis, na de Z2 (RDL 4×5)", "za": "lange rit 3 u buiten, elke heuvel op drempel", "zo": "Z2 90 min", "D": "kracht D"}}, "8": {"f": "Opbouw 1", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 4×4–5)", "K1": "VO2max 5×4 min (106–115% FTP) (70 min)", "K2": "drempel 3×12 min (95–100% FTP) (80 min)", "B": "kracht B thuis, na de Z2 (RDL 4×4–5)", "za": "lange rit 3,5 u buiten, Z2", "zo": "Z2 90 min", "D": "kracht D"}}, "9": {"f": "Opbouw 1", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 4×4)", "K1": "VO2max 6×4 min (106–115% FTP) (75 min)", "K2": "drempel 3×15 min (95–100% FTP) (90 min)", "B": "kracht B thuis, na de Z2 (RDL 4×4)", "za": "lange rit 3,5 u buiten met 2×20 min tempo", "zo": "Z2 90 min", "D": "kracht D"}}, "10": {"f": "Herstel en test", "s": {"C": "kracht C", "diZ": "Z2 60 min", "A": "kracht A in de gym", "test": "ramptest, stuur me het resultaat", "za": "Z2 2 u buiten", "zo": "Z2 60 min", "B": "kracht B", "D": "kracht D"}}, "11": {"f": "Opbouw 2", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 3×5, split squat 2×8)", "K1": "over-unders 3×12 min (2 min 105% / 1 min 90%) (75 min)", "K2": "drempel 2×20 min (95–100% FTP) (80 min)", "za": "lange rit 3,5 u buiten, heuvels op drempel", "zo": "Z2 90 min", "B": "kracht B thuis, na de Z2 (RDL 2×5)", "D": "kracht D"}}, "12": {"f": "Opbouw 2", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 3×5)", "K1": "drempel 3×20 min (95–100% FTP) (100 min)", "K2": "lage cadans 3×15 min (85–92% FTP, 60–65 rpm) (90 min)", "za": "lange rit 4 u buiten, Z2", "zo": "Z2 90 min", "B": "kracht B thuis, na de Z2 (RDL 2×5)", "D": "kracht D"}}, "13": {"f": "Opbouw 2", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 3×4)", "K1": "VO2max 5×5 min (106–112% FTP) (80 min)", "K2": "Ventoux-simulatie 60 min op 90–93% FTP (90 min)", "za": "lange rit 4–4,5 u buiten", "zo": "Z2 90 min", "B": "kracht B thuis, na de Z2 (RDL 2×5)", "D": "kracht D"}}, "14": {"f": "Herstel en laatste test", "s": {"C": "kracht C", "diZ": "Z2 60 min", "A": "kracht A in de gym", "test": "laatste ramptest, daarna leggen we je klimvermogen vast", "za": "Z2 2 u buiten", "zo": "Z2 75 min", "B": "kracht B", "D": "kracht D"}}, "15": {"f": "Specifiek", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 3×4)", "K1": "Ventoux-simulatie 75 min op klimvermogen (100 min)", "K2": "2×30 min op klimvermogen, 10 min rustig ertussen (100 min)", "za": "heuvelrit 4 u (Ardennen), klimmen op klimvermogen", "zo": "Z2 90 min", "B": "kracht B thuis, na de Z2 (RDL 2×5)", "D": "kracht D"}}, "16": {"f": "Specifiek", "s": {"C": "kracht C", "diZ": "Z2 75 min", "A": "kracht A in de gym (squat 2×4)", "K1": "Ventoux-simulatie 90 min op klimvermogen, eten en drinken zoals op de dag (zwaarste sessie; avondeten om 17:45)", "K2": "drempel 3×20 min (95–100% FTP) (100 min)", "za": "heuvelweekend dag 1, 3–4 u", "zo": "heuvelweekend dag 2, 2–3 u rustig", "B": "kracht B thuis, na de Z2 (RDL 2×4)", "D": "kracht D"}}, "17": {"f": "Taper", "s": {"diZ": "Z2 60 min", "A": "kracht A (squat 2×3), in de gym", "C": "kracht C", "K1": "3×15 min op klimvermogen (80 min)", "K2": "VO2max 4×3 min (60 min)", "za": "Z2 2 u buiten", "zo": "Z2 60 min", "B": "kracht B", "D": "kracht D"}}, "18": {"f": "Klimweek", "s": {"K1": "Di: 3×5 min op klimvermogen (50 min)", "K2": "Do: 45 min rustig met 3×1 min hard · Vr: 30–40 min losrijden met 2×30 s", "za": "Za 8 mei: de Ventoux vanuit Bédoin (ontbijt 2,5–3 u voor de start)"}}};
+  const VT_W1 = new Date(2027, 0, 4);   // maandag week 1 (week 0 = 28 dec)
+  const VT_N = 19;                         // week 0 t.e.m. 18 (18 = klimweek, 8 mei)
   const VT_SLOTS = [
     ['C', 'MA', 'KRACHT C'], ['diZ', 'DI', 'Z2'], ['A', 'WO', 'KRACHT A'], ['K1', 'WO', 'KERN 1'],
     ['D', 'VR', 'KRACHT D'], ['K2', 'VR', 'KERN 2'],
@@ -2753,7 +2780,15 @@
   const VT_PH = { 'Start': 'S', 'Basis 1': 'B1', 'Basis 2': 'B2', 'Herstel en test': 'H', 'Herstel en laatste test': 'H', 'Opbouw 1': 'O1', 'Opbouw 2': 'O2', 'Specifiek': 'SP', 'Taper': 'T', 'Klimweek': 'K' };
   function vtMon(w) { const d = new Date(VT_W1); d.setDate(d.getDate() + 7 * (w - 1)); return d; }
   function vtNow() { const t = new Date(); t.setHours(0, 0, 0, 0); return Math.floor((t - VT_W1) / 864e5 / 7) + 1; }
-  function vtS() { appState.ventoux = appState.ventoux || {}; ['done', 'log', 'ftp'].forEach(k => appState.ventoux[k] = appState.ventoux[k] || {}); return appState.ventoux; }
+  function vtS() {
+    appState.ventoux = appState.ventoux || {}; ['done', 'log', 'ftp'].forEach(k => appState.ventoux[k] = appState.ventoux[k] || {});
+    const V = appState.ventoux;
+    if (V.wv !== 2 && activeUser === 'simon') {   // eenmalig: week 1 is nu 4 jan (was 21 dec) -> weeknummers 2 lager
+      ['done', 'log'].forEach(k => { const o = {}; Object.keys(V[k]).forEach(key => { const m = /^(\d+)\|(.*)$/.exec(key); if (!m) { o[key] = V[k][key]; return; } const w = +m[1] - 2; if (w >= 0) o[w + '|' + m[2]] = V[k][key]; }); V[k] = o; });
+      V.wv = 2;
+    }
+    return V;
+  }
   function vtLog(w, ex) { const v = ((appState.ventoux || {}).log || {})[w + '|' + ex]; return Array.isArray(v) ? v.map(x => x || {}) : []; }
   const vtHas = (x) => x && (x.r !== undefined || x.kg !== undefined);
   function vtDone(w, slot) {
@@ -2787,6 +2822,7 @@
     return false;
   }
   function renderVentoux() {
+    if (document.getElementById('vt-dag') && document.getElementById('vt').style.display !== 'none') setTimeout(renderVtDag, 0);
     const now = vtNow();
     let h = '<thead><tr><th class="vn" rowspan="2"></th>';
     for (let w = 0; w < VT_N; w++) h += `<th class="wh${w === now ? ' now' : ''}">${w}</th>`;
@@ -2981,68 +3017,57 @@
     const el = document.getElementById('vt-dag'), DS = vtDS();
     if (!DS) { el.innerHTML = '<div class="vd-leg" style="font-size:11px;margin-top:20px">Het dagschema komt via je Google-script. Plak het nieuwe script, implementeer een nieuwe versie en open de app opnieuw.</div>'; return; }
     const t0 = new Date(); t0.setHours(0, 0, 0, 0);
-    const wNow = vtWeekOf(t0), wdNow = (t0.getDay() + 6) % 7;
-    const dOf = (w, wd) => { const d = new Date(vtMon(w)); d.setDate(d.getDate() + wd); return d; };
-    const inPlan = (d) => d >= VT_START && d <= VT_END;
-    let h = '<table class="vr"><thead><tr><th class="vr-l"></th>';
-    for (let w = 0; w < VT_N; w++) h += `<th class="vr-w${w === wNow ? ' cw' : ''}">${w}</th>`;
-    h += '</tr><tr><th class="vr-l vr-s">% GEDAAN</th>';
-    for (let w = 0; w < VT_N; w++) {
-      let tot = 0, ok = 0;
-      for (let wd = 0; wd < 7; wd++) { const d = dOf(w, wd); if (!inPlan(d) || d > t0) continue; vtRows(DS, wd, w).forEach(r => { const st = vtRowState(r, d, w, t0); if (st === 'na' || st === 'vak') return; tot++; if (st === 'good') ok++; }); }
-      const pc = tot ? ok / tot : null;
-      h += `<th class="vr-pc"><i style="${pc === null ? '' : `background:rgba(61,220,132,${(0.15 + 0.85 * pc).toFixed(2)})`}"></i></th>`;
-    }
-    h += '</tr></thead><tbody>';
-    for (let wd = 0; wd < 7; wd++) {
-      const day = DS[wd], open = wd === wdNow ? !vtExp.has('-' + wd) : vtExp.has(wd);
-      const dCur = dOf(wNow, wd), isoCur = vtIso(dCur);
-      h += `<tr class="vr-dh${wd === wdNow ? ' today' : ''}" onclick="vtExpand(${wd})"><td class="vr-l"><span class="ar">${open ? '▾' : '▸'}</span> ${VT_DN[wd]}${wd === wdNow ? ' · VANDAAG' : ''} <small>${dCur.getDate()}/${dCur.getMonth() + 1} · ${day.k}</small></td>`;
-      for (let w = 0; w < VT_N; w++) {
-        const d = dOf(w, wd);
-        if (!inPlan(d)) { h += '<td class="vr-c out"></td>'; continue; }
-        if (open) { h += `<td class="vr-c hd${w === wNow ? ' cw' : ''}"></td>`; continue; }
-        const segs = vtRows(DS, wd, w).map(r => { const st = vtRowState(r, d, w, t0); return st === 'na' ? '' : `<b class="${st}"></b>`; }).join('');
-        h += `<td class="vr-c mini${w === wNow ? ' cw' : ''}">${segs}</td>`;
-      }
-      h += '</tr>';
-      if (!open) continue;
-      vtRows(DS, wd, wNow).forEach(r => {
-        const st = vtRowState(r, dCur, wNow, t0);
-        let lab, act;
-        if (r.k === 'set') {
-          const L = vtLog(wNow, r.e[1])[r.j] || {}, bw = !r.e[4];
-          lab = `<span class="ck">${st === 'good' || st === 'ok' ? '✓' : ''}</span><em>${vtEsc(r.t)}</em><span class="tx">${VT_SHORT[r.e[1]] || r.e[2]} ${r.j + 1}</span><span class="in"><input inputmode="numeric" placeholder="${bw ? '#' : 'x'}" value="${L.r ?? ''}" onclick="event.stopPropagation()" onchange="vtSetIn(${wNow},'${r.e[1]}',${r.j},'r',this.value)">${bw ? '' : `<input class="kg" inputmode="decimal" placeholder="kg" value="${L.kg ?? ''}" onclick="event.stopPropagation()" onchange="vtSetIn(${wNow},'${r.e[1]}',${r.j},'kg',this.value)">`}</span>`;
-          act = '';
-        } else {
-          const x = vtItState(r.it, r.i, dCur, wNow);
-          const extra = x.sl ? (x.sl.pl ? ' · ' + vtEsc(x.sl.txt) : ' · niet deze week') : '';
-          const pl = r.k === 'kh' && r.it.keuze ? vtPlaceOf(r.it, wNow) : '';
-          const keuze = pl ? `<span class="kz"><b class="${pl === 'gym' ? 'on' : ''}" onclick="event.stopPropagation();vtPlace(${wNow},'${r.X}','gym')">GYM</b><b class="${pl === 'thuis' ? 'on' : ''}" onclick="event.stopPropagation();vtPlace(${wNow},'${r.X}','thuis')">THUIS</b></span>` : '';
-          lab = `<span class="ck">${st === 'good' || st === 'ok' ? '✓' : ''}</span><em>${vtEsc(r.t)}</em><span class="tx">${vtEsc(r.it.x)}${extra}</span>${keuze}`;
-          act = r.k === 'kh' && x.sl && x.sl.pl ? `vtKracht(${wNow},'${r.X}')` : (r.extra ? `vtSlotTog(${wNow},'${r.it.s}')` : `vtCheck('${isoCur}',${r.i},${wNow})`);
-        }
-        if (st === 'na') return;
-        h += `<tr class="vr-it ${st}${r.k === 'kh' ? ' tr kh' : ''}${r.k === 'set' ? ' set' : ''}${r.it && r.it.s && !VT_KR.includes(r.it.s) ? ' tr' : ''}"><td class="vr-l"${act ? ` onclick="${act}"` : ''}>${lab}</td>`;
-        for (let w = 0; w < VT_N; w++) {
-          const d = dOf(w, wd);
-          if (!inPlan(d)) { h += '<td class="vr-c out"></td>'; continue; }
-          const c = vtRowState(r, d, w, t0);
-          let a2 = '';
-          if (c !== 'na' && c !== 'vak') a2 = (r.k === 'set' || r.k === 'kh') ? `vtKracht(${w},'${r.X}')` : (r.extra ? `vtSlotTog(${w},'${r.it.s}')` : `vtCheck('${vtIso(d)}',${r.i},${w})`);
-          h += `<td class="vr-c cell ${c}${w === wNow ? ' cw' : ''}"${a2 ? ` onclick="${a2}"` : ''}><i></i></td>`;
-        }
-        h += '</tr>';
-      });
-    }
-    h += '</tbody></table><div class="vd-leg"><i style="background:var(--vt-done)"></i>goed (gedaan, of zwaarder dan vorige week)<i style="background:var(--vt-bad)"></i>slecht (gemist, of niet zwaarder) · zwart = vakantie · tik op een dag om open of dicht te klappen</div>';
+    const wNow = Math.max(0, Math.min(VT_N - 1, vtWeekOf(t0))), wdNow = (t0.getDay() + 6) % 7, iso = vtIso(t0);
+    // ---- vandaag: één lijntje per item, kracht = één lijntje (tik = sets invullen) ----
+    let h = `<div class="vn-h">VANDAAG · ${VT_DN[wdNow]} ${t0.getDate()}/${t0.getMonth() + 1}</div><div class="vn-today">`;
+    vtRows(DS, wdNow, wNow).filter(r => r.k !== 'set').forEach(r => {
+      const st = vtRowState(r, t0, wNow, t0); if (st === 'na') return;
+      const x = vtItState(r.it, r.i, t0, wNow), dn = st === 'good' || st === 'ok';
+      const sport = !!(r.it && r.it.s);
+      const txt = x.sl && x.sl.pl && x.sl.txt ? x.sl.txt : r.it.x;
+      const act = r.k === 'kh' ? `vtKracht(${wNow},'${r.X}')` : (r.extra ? `vtSlotTog(${wNow},'${r.it.s}')` : `vtCheck('${iso}',${r.i},${wNow})`);
+      h += `<div class="vn-r${dn ? ' dn' : ''}${sport ? ' sp' : ''}" onclick="${act}"><i></i><em>${vtEsc(r.t)}</em><span>${vtEsc(txt)}</span></div>`;
+    });
+    h += '</div>';
+    // ---- progressie: elk tijdslot van de week = één rij, elke week = één kolom; blauw of zwart, geen tekst ----
+    h += '<div class="vn-mk"><i></i></div><canvas id="vn-heat"></canvas>';
     el.innerHTML = h;
-    const F = (appState.ventoux || {}).ftp || {}, fk = Object.keys(F).map(Number).sort((a, b) => a - b);
     const p = VT_PLAN[wNow]; document.getElementById('vt-sub').textContent = (p ? 'WEEK ' + wNow + ' · ' + p.f.toUpperCase() : '');
-    const ftp = fk.length ? +F[fk[fk.length - 1]] : 215;
-    const est = vtClimb(ftp * 0.91), need = vtFtpFor(102);
-    if (false) el.insertAdjacentHTML('afterbegin', `<div class="vk-koers"><b>${vtHM(est)}</b><span>geschatte klimtijd bij FTP ${ftp} W<br>doel 1:42 → nodig ~${need} W FTP${fk.length > 1 ? ' · FTP ' + fk.map(k => F[k]).join(' → ') : ''}</span></div>`);
+    // rijen: per weekdag alle tijdslots; krachttraining = één rij per oefening (blauw = zwaarder of meer herhalingen)
+    const rows = [];
+    for (let wd = 0; wd < 7; wd++) DS[wd].i.forEach((it, i) => {
+      if (it.s && VT_KR.includes(it.s)) VT_EX.filter(e => e[0] === it.s).forEach(e => rows.push({ wd, ex: e }));
+      else rows.push({ wd, it, i });
+    });
+    const dOf = (w, wd) => { const d = new Date(vtMon(w)); d.setDate(d.getDate() + wd); return d; };
+    const blue = (r, w) => {
+      const d = dOf(w, r.wd); if (d < VT_START || d > VT_END || d > t0) return false;
+      if (r.ex) {
+        if (!vtSetsFor(w, r.ex[0]).length || !vtLog(w, r.ex[1]).some(vtHas)) return false;
+        for (let q = w - 1; q >= 0; q--) if (vtLog(q, r.ex[1]).some(vtHas)) return vtUp(w, r.ex[1]);
+        return true;
+      }
+      const x = vtItState(r.it, r.i, d, w); return x.st === 'good' || x.st === 'ok';
+    };
+    const cv = document.getElementById('vn-heat'), mk = el.querySelector('.vn-mk i');
+    requestAnimationFrame(() => {
+      const W = cv.clientWidth, H = cv.clientHeight, dpr = window.devicePixelRatio || 1;
+      if (!W || !H) return;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      const g = cv.getContext('2d'), CW = cv.width / VT_N, RH = cv.height / rows.length;
+      g.fillStyle = '#161616'; g.fillRect(0, 0, cv.width, cv.height);
+      g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--blue').trim() || '#3d8bff';
+      rows.forEach((r, y) => { for (let w = 0; w < VT_N; w++) if (blue(r, w)) { const x0 = Math.floor(w * CW), y0 = Math.floor(y * RH); g.fillRect(x0, y0, Math.floor((w + 1) * CW) - x0, Math.floor((y + 1) * RH) - y0); } });
+      mk.style.left = (wNow * W / VT_N) + 'px'; mk.style.width = (W / VT_N) + 'px';
+    });
   }
+  window.vtGridTap = function(w, k) {
+    if (k === 'test') { vtTap(w, k); renderVtDag(); return; }
+    if (VT_KR.includes(k)) { vtKracht(w, k); return; }
+    const V = vtS(), key = w + '|' + k; snapshotBeforeChange();
+    if (V.done[key]) delete V.done[key]; else V.done[key] = Date.now();
+    saveState(); renderVtDag();
+  };
   // klimtijd Bédoin (21,5 km, 1610 hm) bij een vast vermogen; 77 kg + 9,5 kg fiets en kledij
   function vtClimb(P) {
     const m = 86.5, g = 9.81, gr = 0.0749, crr = 0.005, cda = 0.40, rho = 1.12, eff = 0.97, L = 21500;
@@ -3226,7 +3251,7 @@
     const thirsty = !waterBad && waterMs > 10 * 3600000;
     const stinky = !litterBad && litterMs > 4 * 86400000;
     const night = h >= 23 || h < 7;
-    const dailyOpen = !s.dailyDone, dailyLate = dailyOpen && h >= 19;
+    const dailyOpen = !s.dailyDone && !!weeklyTasks[new Date().getDay()].title, dailyLate = dailyOpen && h >= 21;
     const w = s.lastWashAt || 0, d = s.lastDryAt || 0, f = s.lastFoldAt || 0, dr = s.lastDishRunAt || 0, de = s.lastDishEmptyAt || 0, MAXR = 48 * 3600000;
     const needDry = w > 0 && d < w && now - w >= 3.5 * 3600000 && now - w < MAXR;
     const needFold = d > 0 && f < d && now - d >= 2 * 3600000 && now - d < MAXR;
