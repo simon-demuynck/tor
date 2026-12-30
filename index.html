@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
   <meta name="theme-color" content="#000000">
-  <meta name="tor-version" content="2026-12-30-2120">
+  <meta name="tor-version" content="2026-12-30-2200">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>TOR</title>
@@ -1107,11 +1107,11 @@
     .vn-tw b.on { background: var(--blue); }
     .vn-tw b.lg { background: var(--bad); }
     .vn-hw { flex: 1 1 auto; min-height: 0; display: flex; }
-    #vn-gl { width: 40px; flex: none; position: relative; }
+    #vn-gl { width: 22px; flex: none; position: relative; }
     #vn-gl span { position: absolute; left: 0; font-size: 6px; line-height: 7px; color: #f2f2f2; letter-spacing: 0.5px; white-space: nowrap; }
     #vn-gl span.ex { left: auto; right: 3px; color: #8a8a8a; }
     #vn-heat { flex: 1 1 auto; min-width: 0; height: 100%; }
-    .vn-wk { margin-left: 40px; }
+    .vn-wk { margin-left: 22px; }
     .vn-inf { flex: none; font-size: 7px; color: #8a8a8a; height: 12px; line-height: 12px; padding-top: 2px; white-space: nowrap; overflow: hidden; }
   </style>
 </head>
@@ -3091,74 +3091,58 @@
     h += '</div>';
     // ---- progressie: elk tijdslot van de week = één rij, elke week = één kolom; blauw of zwart, geen tekst ----
     let wl = '<div class="vn-wk">'; for (let w = 1; w < VT_N; w++) wl += `<span class="${w === wNow ? 'cw' : ''}">${w}</span>`;
-    h += wl + '</div><div class="vn-hw"><div id="vn-gl"></div><canvas id="vn-heat"></canvas></div><div class="vn-inf" id="vn-inf">TIK OP EEN RIJ OM TE ZIEN WAT HET IS</div>';
+    h += wl + '</div><div class="vn-hw"><div id="vn-gl"></div><canvas id="vn-heat"></canvas></div><div class="vn-inf" id="vn-inf">TIK OP EEN DAG OM KANTOOR / THUIS / LANGE DAG TE KIEZEN</div>';
     el.innerHTML = h;
     const p = VT_PLAN[wNow]; document.getElementById('vt-sub').textContent = (p ? 'WEEK ' + wNow + ' · ' + p.f.toUpperCase() : '');
     // rijen: per weekdag alle tijdslots; krachttraining = één rij per oefening (blauw = zwaarder of meer herhalingen)
+    // rijen per weekdag (ma–zo); elke rij = positie in het dagschema van die dag
     const rows = [];
-    if (Array.isArray(DS)) { for (let wd = 0; wd < 7; wd++) DS[wd].i.forEach((it, i) => rows.push({ wd, i })); }
-    else VT_TYPES.forEach(ty => (vtTypeItems(ty) || []).forEach((it, i) => {
-      if (it.s && VT_KR.includes(it.s)) VT_EX.filter(e => e[0] === it.s).forEach(e => rows.push({ ty, i, ex: e }));
-      else rows.push({ ty, i });
-    }));
+    for (let wd = 0; wd < 7; wd++) {
+      let n = 0;
+      if (Array.isArray(DS)) n = DS[wd].i.length;
+      else n = wd === 5 ? DS.za.length : wd === 6 ? DS.zo.length : Math.max(DS.kantoor.length, DS.thuis1.length, DS.thuis2.length, (DS.lang || []).length);
+      for (let i = 0; i < n; i++) rows.push({ wd, i });
+    }
     const dOf = (w, wd) => { const d = new Date(vtMon(w)); d.setDate(d.getDate() + wd); return d; };
-    const wdOf = (w, ty) => { for (let x = 0; x < 7; x++) if (vtType(w, x) === ty) return x; return -1; };
-    // per vakje: 'b' = gedaan / zwaarder (blauw), 'r' = sport die nog moet (rood), anders grijs
-    // twee kleuren: blauw = goed gedaan, rood = niet (goed) gedaan; toekomst en niet gepland = leeg
+    // alles zwart, behalve wat al voorbij is: blauw = gedaan, rood = niet gedaan
     const cellOf = (r, w) => {
-      const wd = r.ty ? wdOf(w, r.ty) : r.wd; if (wd < 0) return '';
-      const d = dOf(w, wd); if (d > t0 || d < VT_START) return '';
+      const d = dOf(w, r.wd); if (d > t0 || d < VT_START) return '';
       const it = (vtDay(d) || [])[r.i];
       if (!it || !it.t) return '';
-      if (r.ex) {
+      if (it.s && VT_KR.includes(it.s)) {
         const sl = vtSlot(it, w); if (!sl || !sl.pl) return '';
         if (sl.k !== it.s) return vtDone(w, sl.k) ? 'b' : 'r';
-        if (!vtSetsFor(w, r.ex[0]).length) return '';
-        if (vtLog(w, r.ex[1]).some(vtHas)) {
-          let first = true; for (let q = w - 1; q >= 0; q--) if (vtLog(q, r.ex[1]).some(vtHas)) { first = false; break; }
-          if (first || vtUp(w, r.ex[1])) return 'b';
-        }
-        return 'r';
+        return vtDone(w, it.s) && vtKrGood(w, it.s) ? 'b' : 'r';
       }
       const x = vtItState(it, r.i, d, w);
       if (x.st === 'na') return '';
       if (x.st === 'good' || x.st === 'ok') return 'b';
-      if (+d === +t0) { const n = new Date(); if (it.t > String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0')) return ''; }   // vandaag: nog niet voorbij = leeg
+      if (+d === +t0) { const n = new Date(); if (it.t > String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0')) return ''; }
       return 'r';
     };
-    const GL = { kantC: 'KANT. C', kantB: 'KANT. B', thuis1: 'THUIS A', thuis2: 'THUIS D', lang: 'LANG', za: 'ZAT.', zo: 'ZON.' };
-    const GLF = { kantC: 'KANTOORDAG MET KRACHT C', kantB: 'KANTOORDAG MET KRACHT B', thuis1: 'THUISWERKDAG A + KERN 1', thuis2: 'THUISWERKDAG D + KERN 2', lang: 'LANGE KANTOORDAG (RUST)', za: 'ZATERDAG', zo: 'ZONDAG' };
-    const rowName = (r) => {
-      if (!r.ty) return VT_DN[r.wd] + ' ' + (((DS[r.wd] || {}).i || [])[r.i] || {}).x;
-      const it = (vtTypeItems(r.ty) || [])[r.i] || {};
-      return GLF[r.ty] + ' · ' + (r.ex ? 'KRACHT ' + r.ex[0] + ': ' + r.ex[2] : (it.t || '') + ' ' + (it.x || ''));
-    };
+    const TYN = { kantC: 'KANTOOR (KRACHT C)', kantB: 'KANTOOR (KRACHT B)', kant: 'KANTOOR', thuis1: 'THUIS (GYM A + KERN 1)', thuis2: 'THUIS (GYM D + KERN 2)', lang: 'LANGE DAG (RUST)', za: 'ZATERDAG', zo: 'ZONDAG' };
     const cv = document.getElementById('vn-heat');
     cv.onclick = (e) => {
       const b = cv.getBoundingClientRect(), y = Math.floor((e.clientY - b.top) / b.height * rows.length), w = 1 + Math.floor((e.clientX - b.left) / b.width * (VT_N - 1));
       const r = rows[Math.max(0, Math.min(rows.length - 1, y))];
-      document.getElementById('vn-inf').textContent = 'W' + w + ' · ' + String(rowName(r)).toUpperCase();
+      if (r.wd < 5 && !Array.isArray(DS)) {
+        vtThuisTog(w, r.wd);
+        document.getElementById('vn-inf').textContent = 'W' + w + ' ' + VT_DN[r.wd] + ' = ' + TYN[vtType(w, r.wd)] + ' · TIK OPNIEUW OM TE WISSELEN';
+      }
     };
     requestAnimationFrame(() => {
       const W = cv.clientWidth, H = cv.clientHeight, dpr = window.devicePixelRatio || 1;
       if (!W || !H) return;
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       const NW = VT_N - 1, g = cv.getContext('2d'), CW = cv.width / NW, RH = cv.height / rows.length;
-      const cs = getComputedStyle(document.documentElement), COL = { b: cs.getPropertyValue('--blue').trim() || '#3d8bff', r: cs.getPropertyValue('--bad').trim() || '#d63a2f', '': '#111' };
+      const cs = getComputedStyle(document.documentElement), COL = { b: cs.getPropertyValue('--blue').trim() || '#3d8bff', r: cs.getPropertyValue('--bad').trim() || '#d63a2f', '': '#000' };
       rows.forEach((r, y) => { for (let w = 1; w < VT_N; w++) { g.fillStyle = COL[cellOf(r, w)]; const x0 = Math.floor((w - 1) * CW), y0 = Math.floor(y * RH); g.fillRect(x0, y0, Math.floor(w * CW) - x0, Math.floor((y + 1) * RH) - y0); } });
-      // scheidingslijn tussen soorten dagen + namen links (en de krachtoefeningen apart aangeduid)
-      const gl = document.getElementById('vn-gl'); let lab = '', gTop = -99;
-      g.fillStyle = '#000';
+      // scheidingslijn tussen weekdagen + naam links
+      const gl = document.getElementById('vn-gl'); let lab = '';
+      g.fillStyle = '#3a3a3a';
       rows.forEach((r, y) => {
-        const prev = rows[y - 1];
-        if (r.ty && (!prev || prev.ty !== r.ty)) {
-          if (y) g.fillRect(0, Math.floor(y * RH) - Math.round(dpr), cv.width, Math.round(dpr));
-          gTop = y * H / rows.length; lab += `<span style="top:${gTop}px">${GL[r.ty]}</span>`;
-        }
-        if (r.ex && (!prev || !prev.ex) && y * H / rows.length - gTop >= 8) lab += `<span class="ex" style="top:${y * H / rows.length}px">KR. ${r.ex[0]}</span>`;
-        if (!r.ex && r.ty && ((vtTypeItems(r.ty) || [])[r.i] || {}).s && !(prev && prev.ty === r.ty && prev.i === r.i)) {
-          const it = (vtTypeItems(r.ty) || [])[r.i]; if (!VT_KR.includes(it.s) && y * H / rows.length - gTop >= 8) lab += `<span class="ex" style="top:${y * H / rows.length}px">${VT_SHORTSL[it.s] || ''}</span>`;
-        }
+        if (y && rows[y - 1].wd !== r.wd) g.fillRect(0, Math.floor(y * RH) - Math.round(dpr), cv.width, Math.round(dpr));
+        if (!y || rows[y - 1].wd !== r.wd) lab += `<span style="top:${y * H / rows.length}px">${VT_DN[r.wd]}</span>`;
       });
       gl.innerHTML = lab;
     });
